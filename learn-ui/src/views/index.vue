@@ -13,9 +13,23 @@
     </div>
 
     <!-- 专注模式入口 -->
-    <div class="focus-entry" v-hasPermi="['manage:focusSession:add']">
-      <el-button type="primary" icon="el-icon-time" @click="openFocusDialog">
+    <div class="focus-entry">
+      <el-button
+        type="primary"
+        icon="el-icon-time"
+        @click="openFocusDialog"
+        v-hasPermi="['manage:focusSession:add']"
+      >
         开始专注模式
+      </el-button>
+      <el-button
+        type="warning"
+        icon="el-icon-no-smoking"
+        @click="openInterruptDialog"
+        v-hasPermi="['manage:focusInterrupt:add']"
+        style="margin-left: 8px"
+      >
+        开始干扰屏蔽
       </el-button>
     </div>
 
@@ -107,10 +121,56 @@
             show-word-limit
           />
         </el-form-item>
+        <el-form-item label="专注描述">
+          <el-input
+            type="textarea"
+            v-model="focusForm.content"
+            :rows="3"
+            placeholder="可以简单说明这次专注的内容或目标（可选）"
+          />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button @click="cancelFocusDialog">取 消</el-button>
         <el-button type="primary" :loading="focusDialogLoading" @click="handleStartFocus">
+          确 定
+        </el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 开始干扰屏蔽模式对话框 -->
+    <el-dialog
+      title="开始干扰屏蔽模式"
+      :visible.sync="interruptDialogVisible"
+      width="400px"
+      append-to-body
+    >
+      <el-form
+        ref="interruptFormRef"
+        :model="interruptForm"
+        :rules="interruptFormRules"
+        label-width="90px"
+      >
+        <el-form-item label="干扰标题" prop="focusTitle">
+          <el-input
+            v-model="interruptForm.focusTitle"
+            placeholder="例如：屏蔽刷短视频、屏蔽聊天软件等"
+            maxlength="50"
+            show-word-limit
+          />
+        </el-form-item>
+        <el-form-item label="干扰描述">
+          <el-input
+            type="textarea"
+            v-model="interruptForm.content"
+            :rows="3"
+            placeholder="可以简单说明这次干扰的内容或目标（可选）"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="cancelInterruptDialog">取 消</el-button>
+        <el-button type="primary" :loading="interruptDialogLoading" @click="handleStartInterrupt">
           确 定
         </el-button>
       </div>
@@ -136,7 +196,8 @@ export default {
       focusForm: {
         focusTitle: "",
         focusPassword: "",
-        focusMode: ""
+        focusMode: "",
+        content: ""
       },
       focusDialogLoading: false,
       focusFormRules: {
@@ -148,6 +209,18 @@ export default {
         ],
         focusMode: [
           {required: true, message: "请输入专注模式", trigger: "blur"}
+        ]
+      },
+      // 干扰屏蔽模式
+      interruptDialogVisible: false,
+      interruptForm: {
+        focusTitle: "",
+        content: ""
+      },
+      interruptDialogLoading: false,
+      interruptFormRules: {
+        focusTitle: [
+          { required: true, message: "请输入干扰标题", trigger: "blur" }
         ]
       }
     };
@@ -183,6 +256,7 @@ export default {
       this.focusForm.focusTitle = "";
       this.focusForm.focusPassword = "";
       this.focusForm.focusMode = "";
+      this.focusForm.content = "";
       this.focusDialogVisible = true;
     },
     /** 取消专注模式对话框 */
@@ -208,6 +282,7 @@ export default {
           focusTitle: this.focusForm.focusTitle,
           focusPassword: this.focusForm.focusPassword,
           focusMode: this.focusForm.focusMode,
+          content: this.focusForm.content,
           startTime
         };
         window.sessionStorage.setItem("currentFocusSession", JSON.stringify(focusInfo));
@@ -215,6 +290,42 @@ export default {
         this.focusDialogLoading = false;
         // 跳转到专注模式页面（无侧边栏）
         this.$router.push({path: "/focus-mode"});
+      });
+    },
+    /** 打开干扰屏蔽模式对话框 */
+    openInterruptDialog() {
+      this.interruptForm.focusTitle = "";
+      this.interruptForm.content = "";
+      this.interruptDialogVisible = true;
+    },
+    /** 取消干扰屏蔽模式对话框 */
+    cancelInterruptDialog() {
+      if (this.$refs.interruptFormRef) {
+        this.$refs.interruptFormRef.resetFields();
+      }
+      this.interruptDialogVisible = false;
+    },
+    /** 提交并开始干扰屏蔽模式（仅前端记录，不立即入库） */
+    handleStartInterrupt() {
+      this.$refs.interruptFormRef.validate(valid => {
+        if (!valid) return;
+        if (!this.userId) {
+          this.$modal && this.$modal.msgError && this.$modal.msgError("用户信息未初始化，请稍后重试");
+          return;
+        }
+        this.interruptDialogLoading = true;
+        const startTime = Date.now();
+        const interruptInfo = {
+          userId: this.userId,
+          focusTitle: this.interruptForm.focusTitle,
+          content: this.interruptForm.content,
+          startTime
+        };
+        window.sessionStorage.setItem("currentInterruptSession", JSON.stringify(interruptInfo));
+        this.interruptDialogVisible = false;
+        this.interruptDialogLoading = false;
+        // 跳转到干扰屏蔽模式页面（无侧边栏）
+        this.$router.push({ path: "/interrupt-mode" });
       });
     },
     startTimer() {

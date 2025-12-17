@@ -3,7 +3,7 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lz.manage.mapper.FocusInterruptMapper">
-    
+
     <resultMap type="FocusInterrupt" id="FocusInterruptResult">
         <result property="id"    column="id"    />
         <result property="userId"    column="user_id"    />
@@ -22,14 +22,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectFocusInterruptList" parameterType="FocusInterrupt" resultMap="FocusInterruptResult">
         <include refid="selectFocusInterruptVo"/>
-        <where>  
-            <if test="id != null "> and id = #{id}</if>
-            <if test="focusTitle != null  and focusTitle != ''"> and focus_title like concat('%', #{focusTitle}, '%')</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
-            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''"> and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}</if>
+        <where>
+            <if test="id != null ">and id = #{id}</if>
+            <if test="focusTitle != null  and focusTitle != ''">and focus_title like concat('%', #{focusTitle}, '%')
+            </if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}
+            </if>
+            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''">
+                and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}
+            </if>
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
         </where>
     </select>
-    
+
     <select id="selectFocusInterruptById" parameterType="Long" resultMap="FocusInterruptResult">
         <include refid="selectFocusInterruptVo"/>
         where id = #{id}
@@ -79,7 +86,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteFocusInterruptByIds" parameterType="String">
-        delete from tb_focus_interrupt where id in 
+        delete from tb_focus_interrupt where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

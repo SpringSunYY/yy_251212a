@@ -1,18 +1,31 @@
 <template>
   <div class="focus-mode-page">
-    <div class="focus-mode-content">
-      <div class="focus-title">
-        正在专注：{{ focusInfo.focusTitle || '未命名专注' }}
+    <div class="focus-mode-card">
+      <div class="focus-header">
+        <div class="focus-title">
+          正在专注：{{ focusInfo.focusTitle || '未命名专注' }}
+        </div>
+        <div class="focus-subtitle" v-if="focusInfo.focusMode">
+          模式：{{ focusInfo.focusMode }}
+        </div>
       </div>
-      <div class="focus-timer">
-        已专注时长：{{ formattedDuration }}
+      <div class="focus-main">
+        <div class="focus-timer">
+          {{ formattedDuration }}
+        </div>
+        <div class="focus-timer-label">已专注时长</div>
+        <div class="focus-desc" v-if="focusInfo.content">
+          {{ focusInfo.content }}
+        </div>
+        <div class="focus-hint">
+          请保持专注，直到你准备好结束本次专注。
+        </div>
       </div>
-      <div class="focus-hint">
-        请保持专注，直到你准备好结束本次专注。
+      <div class="focus-actions">
+        <el-button type="danger" icon="el-icon-switch-button" @click="openEndDialog">
+          结束专注模式
+        </el-button>
       </div>
-      <el-button type="danger" icon="el-icon-switch-button" @click="openEndDialog">
-        结束专注模式
-      </el-button>
     </div>
 
     <!-- 结束专注模式需要再次输入密码 -->
@@ -57,6 +70,7 @@ export default {
         focusTitle: "",
         focusPassword: "",
         focusMode: "",
+        content: "",
         startTime: null // 时间戳（毫秒）
       },
       now: Date.now(),
@@ -115,6 +129,7 @@ export default {
           focusTitle: parsed.focusTitle || "",
           focusPassword: parsed.focusPassword || "",
           focusMode: parsed.focusMode || "",
+          content: parsed.content || "",
           startTime: parsed.startTime || Date.now()
         };
       } catch (e) {
@@ -164,7 +179,8 @@ export default {
           startTime: formatDateTime(new Date(this.focusInfo.startTime)),
           endTime: formatDateTime(endDate),
           duration: durationMinutes,
-          focusMode: this.focusInfo.focusMode || "专注模式"
+          focusMode: this.focusInfo.focusMode || "专注模式",
+          content: this.focusInfo.content || ""
         };
         addFocusSession(payload)
           .then(() => {
@@ -186,39 +202,81 @@ export default {
 .focus-mode-page {
   position: fixed;
   inset: 0;
-  background: #0f172a;
+  background: #f5f7fa;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #e5e7eb;
   z-index: 2000;
 }
 
-.focus-mode-content {
-  text-align: center;
-  padding: 40px 32px;
+.focus-mode-card {
+  background: #ffffff;
   border-radius: 16px;
-  background: rgba(15, 23, 42, 0.9);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-  min-width: 360px;
+  box-shadow: 0 18px 40px rgba(31, 45, 61, 0.12);
+  padding: 32px 40px 28px;
+  min-width: 420px;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
 }
 
-.focus-title {
-  font-size: 24px;
-  font-weight: 600;
+.focus-header {
   margin-bottom: 16px;
 }
 
+.focus-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2933;
+  margin-bottom: 4px;
+}
+
+.focus-subtitle {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.focus-main {
+  text-align: center;
+  padding: 12px 0 8px;
+}
+
 .focus-timer {
-  font-size: 32px;
+  font-size: 40px;
   font-weight: 700;
-  margin-bottom: 12px;
+  color: #111827;
+  letter-spacing: 0.08em;
+}
+
+.focus-timer-label {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.focus-desc {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #4b5563;
+  padding: 8px 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+  text-align: left;
+  max-height: 80px;
+  overflow: auto;
 }
 
 .focus-hint {
-  font-size: 13px;
+  font-size: 12px;
   color: #9ca3af;
-  margin-bottom: 24px;
+  margin-top: 12px;
+}
+
+.focus-actions {
+  margin-top: 16px;
+  text-align: right;
 }
 </style>
 

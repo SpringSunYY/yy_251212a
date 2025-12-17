@@ -57,6 +57,12 @@ export const constantRoutes = [
     component: () => import('@/views/focusMode/index'),
     hidden: true
   },
+  // 干扰屏蔽模式页面（无侧边栏，全屏显示）
+  {
+    path: '/interrupt-mode',
+    component: () => import('@/views/interruptMode/index'),
+    hidden: true
+  },
   {
     path: '/404',
     component: () => import('@/views/error/404'),

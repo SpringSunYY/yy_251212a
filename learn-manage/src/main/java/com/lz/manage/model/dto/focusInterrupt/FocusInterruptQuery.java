@@ -29,11 +29,11 @@ public class FocusInterruptQuery implements Serializable
     private String focusTitle;
 
     /** 创建时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
     /** 更新时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
     /** 请求参数 */

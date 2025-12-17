@@ -1,18 +1,18 @@
 package com.lz.manage.model.domain;
 
-import java.io.Serializable;
-import java.util.Map;
-import java.util.Date;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.Data;
-import com.lz.common.annotation.Excel;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.lz.common.annotation.Excel;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.Map;
+
 /**
  * 干扰屏蔽对象 tb_focus_interrupt
  *
@@ -21,52 +21,74 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  */
 @TableName("tb_focus_interrupt")
 @Data
-public class FocusInterrupt implements Serializable
-{
+public class FocusInterrupt implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** 专注编号 */
+    /**
+     * 专注编号
+     */
     @Excel(name = "专注编号")
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    /** 用户编号 */
+    /**
+     * 用户编号
+     */
     @Excel(name = "用户编号")
     private Long userId;
+    @Excel(name = "用户名称", type = Excel.Type.EXPORT)
+    @TableField(exist = false)
+    private String userName;
 
-    /** 干扰标题 */
+    /**
+     * 干扰标题
+     */
     @Excel(name = "干扰标题")
     private String focusTitle;
 
-    /** 开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    /**
+     * 开始时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
-    /** 结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    /**
+     * 结束时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
-    /** 时长 */
+    /**
+     * 时长
+     */
     @Excel(name = "时长")
     private Long duration;
 
-    /** 描述 */
+    /**
+     * 描述
+     */
     @Excel(name = "描述")
     private String content;
 
-    /** 创建时间 */
+    /**
+     * 创建时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "创建时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date createTime;
 
-    /** 更新时间 */
+    /**
+     * 更新时间
+     */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "更新时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date updateTime;
 
-    /** 请求参数 */
+    /**
+     * 请求参数
+     */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     @TableField(exist = false)
     private Map<String, Object> params;

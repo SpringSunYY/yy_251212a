@@ -34,55 +34,95 @@
     </div>
 
 
-    <!-- 待办任务时间视图 -->
-    <el-card class="task-card" shadow="hover">
-      <div slot="header" class="task-card-header">
-        <span>我的待办任务（未完成）</span>
-        <span class="task-card-extra">
+    <!-- 待办任务 + 未读通知 左右布局 -->
+    <div class="home-main">
+      <!-- 待办任务时间视图（左侧） -->
+      <el-card class="task-card" shadow="hover">
+        <div slot="header" class="task-card-header">
+          <span>我的待办任务（未完成）</span>
+          <span class="task-card-extra">
           共 {{ taskList.length }} 条
         </span>
-      </div>
+        </div>
 
-      <el-empty
-        v-if="!loading && (!taskList || taskList.length === 0)"
-        description="当前没有未完成的待办任务"
-      />
+        <el-empty
+          v-if="!loading && (!taskList || taskList.length === 0)"
+          description="当前没有未完成的待办任务"
+        />
 
-      <div v-else class="task-timeline-wrapper">
-        <el-skeleton v-if="loading" animated :rows="4"/>
+        <div v-else class="task-timeline-wrapper">
+          <el-skeleton v-if="loading" animated :rows="4"/>
 
-        <el-timeline v-else>
-          <el-timeline-item
-            v-for="item in taskList"
-            :key="item.id"
-            :timestamp="formatDate(item.planTime)"
-            :color="getPriorityColor(item.priority)"
-          >
-            <div class="task-item">
-              <div class="task-item-main">
-                <span class="task-title">{{ item.title }}</span>
-                <el-tag
-                  v-if="item.priority"
-                  size="mini"
-                  :type="getPriorityTagType(item.priority)"
-                  class="task-priority"
-                >
-                  优先级：{{ item.priority }}
-                </el-tag>
+          <el-timeline v-else>
+            <el-timeline-item
+              v-for="item in taskList"
+              :key="item.id"
+              :timestamp="formatDate(item.planTime)"
+              :color="getPriorityColor(item.priority)"
+            >
+              <div class="task-item">
+                <div class="task-item-main">
+                  <span class="task-title">{{ item.title }}</span>
+                  <el-tag
+                    v-if="item.priority"
+                    size="mini"
+                    :type="getPriorityTagType(item.priority)"
+                    class="task-priority"
+                  >
+                    优先级：{{ item.priority }}
+                  </el-tag>
+                </div>
+                <div class="task-meta">
+                  <span v-if="item.dueTime">
+                    截止：{{ formatDate(item.dueTime) }}
+                  </span>
+                  <span v-if="item.createTime">
+                    创建：{{ formatDate(item.createTime) }}
+                  </span>
+                </div>
               </div>
-              <div class="task-meta">
-                <span v-if="item.dueTime">
-                  截止：{{ formatDate(item.dueTime) }}
-                </span>
-                <span v-if="item.createTime">
-                  创建：{{ formatDate(item.createTime) }}
+            </el-timeline-item>
+          </el-timeline>
+        </div>
+      </el-card>
+
+      <!-- 未读通知（右侧） -->
+      <el-card class="notification-card" shadow="hover">
+        <div slot="header" class="notification-card-header">
+          <span>我的通知（未读）</span>
+          <span class="notification-card-extra">
+          共 {{ notificationList.length }} 条
+        </span>
+        </div>
+
+        <el-empty
+          v-if="!notificationLoading && (!notificationList || notificationList.length === 0)"
+          description="当前没有未读通知"
+        />
+
+        <div v-else class="notification-list">
+          <el-skeleton v-if="notificationLoading" animated :rows="4"/>
+          <div v-else>
+            <div
+              v-for="item in notificationList"
+              :key="item.id"
+              class="notification-item"
+            >
+              <div class="notification-item-header">
+                <span class="notification-title">通知 #{{ item.id }}</span>
+                <el-tag size="mini" type="success">未读</el-tag>
+              </div>
+              <div class="notification-content" v-html="item.content"></div>
+              <div class="notification-footer">
+                <span class="time">
+                  {{ parseTime ? parseTime(item.createTime, '{y}-{m}-{d} {h}:{i}') : formatDate(item.createTime) }}
                 </span>
               </div>
             </div>
-          </el-timeline-item>
-        </el-timeline>
-      </div>
-    </el-card>
+          </div>
+        </div>
+      </el-card>
+    </div>
 
     <!-- 开始专注模式对话框 -->
     <el-dialog
@@ -179,7 +219,8 @@
 </template>
 
 <script>
-import {listTask} from "@/api/manage/task";
+import { listTask } from "@/api/manage/task";
+import { listNotification } from "@/api/manage/notification";
 
 export default {
   name: "Index",
@@ -191,6 +232,9 @@ export default {
       timer: null,
       loading: false,
       taskList: [],
+      // 未读通知
+      notificationLoading: false,
+      notificationList: [],
       // 专注模式
       focusDialogVisible: false,
       focusForm: {
@@ -243,6 +287,7 @@ export default {
 
     this.startTimer();
     this.loadTasks();
+    this.loadNotifications();
   },
   beforeDestroy() {
     if (this.timer) {
@@ -361,6 +406,27 @@ export default {
           this.loading = false;
         });
     },
+    /** 查询当前用户未读通知（read_flag = 'N'） */
+    loadNotifications() {
+      if (!this.userId) {
+        setTimeout(this.loadNotifications, 500);
+        return;
+      }
+      this.notificationLoading = true;
+      const query = {
+        pageNum: 1,
+        pageSize: 10,
+        readFlag: "N"
+      };
+      listNotification(query)
+        .then(response => {
+          const rows = response && response.rows ? response.rows : [];
+          this.notificationList = rows;
+        })
+        .finally(() => {
+          this.notificationLoading = false;
+        });
+    },
     formatDate(value) {
       if (!value) {
         return "";
@@ -403,6 +469,12 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  .home-main {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
 
   .focus-entry {
     margin-top: 8px;
@@ -448,6 +520,7 @@ export default {
   }
 
   .task-card {
+    flex: 2;
     .task-card-header {
       display: flex;
       justify-content: space-between;
@@ -487,6 +560,59 @@ export default {
         span + span {
           margin-left: 12px;
         }
+      }
+    }
+  }
+
+  .notification-card {
+    flex: 1;
+
+    .notification-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+
+      .notification-card-extra {
+        font-size: 12px;
+        color: #909399;
+      }
+    }
+
+    .notification-list {
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .notification-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .notification-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+
+        .notification-title {
+          font-weight: 500;
+        }
+      }
+
+      .notification-content {
+        font-size: 13px;
+        color: #606266;
+        margin-bottom: 4px;
+      }
+
+      .notification-footer {
+        font-size: 12px;
+        color: #909399;
+        text-align: right;
       }
     }
   }

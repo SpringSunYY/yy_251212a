@@ -35,6 +35,11 @@
             <artifactId>learn-common</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.lz</groupId>
+            <artifactId>learn-manage</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>

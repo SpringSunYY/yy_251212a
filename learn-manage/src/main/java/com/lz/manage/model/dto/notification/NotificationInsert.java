@@ -24,7 +24,7 @@ public class NotificationInsert implements Serializable
     private String content;
 
     /** 是否已读 */
-    private Long readFlag;
+    private String readFlag;
 
     /**
      * 对象转封装类

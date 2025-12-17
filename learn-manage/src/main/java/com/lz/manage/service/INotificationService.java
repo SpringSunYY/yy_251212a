@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 /**
  * 通知Service接口
- * 
+ *
  * @author ruoyi
  * @date 2025-12-17
  */
@@ -18,7 +18,7 @@ public interface INotificationService extends IService<Notification>
     //region mybatis代码
     /**
      * 查询通知
-     * 
+     *
      * @param id 通知主键
      * @return 通知
      */
@@ -26,7 +26,7 @@ public interface INotificationService extends IService<Notification>
 
     /**
      * 查询通知列表
-     * 
+     *
      * @param notification 通知
      * @return 通知集合
      */
@@ -34,7 +34,7 @@ public interface INotificationService extends IService<Notification>
 
     /**
      * 新增通知
-     * 
+     *
      * @param notification 通知
      * @return 结果
      */
@@ -42,7 +42,7 @@ public interface INotificationService extends IService<Notification>
 
     /**
      * 修改通知
-     * 
+     *
      * @param notification 通知
      * @return 结果
      */
@@ -50,7 +50,7 @@ public interface INotificationService extends IService<Notification>
 
     /**
      * 批量删除通知
-     * 
+     *
      * @param ids 需要删除的通知主键集合
      * @return 结果
      */
@@ -58,7 +58,7 @@ public interface INotificationService extends IService<Notification>
 
     /**
      * 删除通知信息
-     * 
+     *
      * @param id 通知主键
      * @return 结果
      */
@@ -89,4 +89,9 @@ public interface INotificationService extends IService<Notification>
      * @return 结果
      */
     public String importNotificationData(List<Notification> notificationList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 自动发送待办任务消息
+     */
+    void autoSendTodoTask();
 }

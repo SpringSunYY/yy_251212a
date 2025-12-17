@@ -32,7 +32,7 @@ public class NotificationQuery implements Serializable
     private String content;
 
     /** 是否已读 */
-    private Long readFlag;
+    private String readFlag;
 
     /** 创建时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")

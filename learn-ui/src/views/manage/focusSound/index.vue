@@ -34,126 +34,108 @@
           v-hasPermi="['manage:focusSound:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['manage:focusSound:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['manage:focusSound:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-upload2"
-          size="mini"
-          @click="handleImport"
-          v-hasPermi="['manage:focusSound:import']"
-        >导入</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['manage:focusSound:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="focusSoundList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="音效编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userId" />
-        <el-table-column label="音效名称" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="name" />
-        <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible" prop="content" />
-        <el-table-column label="文件地址" align="center" v-if="columns[4].visible" prop="fileUrl" width="100">
-        <template slot-scope="scope">
-          <div v-if="scope.row.fileUrl">
-            <el-tooltip placement="top" effect="light">
-              <div slot="content">
-                  <div v-for="(file,index) in scope.row.fileUrl.split(',')"
-                       :key="index"
-                       style="text-align: left;padding: 5px;">
-                    <el-link
-                       :download="getFileName(file)"
-                       :href="getFilePath(file)"
-                       :underline="false"
-                       target="_blank"
-                       style="font-size: 14px"
-                    >
-                    <span style="cursor: pointer;"> {{ getFileName(file) }} </span>
-                  </el-link>
-                  </div>
+    <!-- 卡片形式展示音效列表 -->
+    <div class="sound-card-list" v-loading="loading">
+      <el-row :gutter="20">
+        <el-col
+          v-for="item in focusSoundList"
+          :key="item.id"
+          :span="8"
+        >
+          <el-card shadow="hover" class="sound-card">
+            <div class="sound-card-header">
+              <div class="sound-card-title">
+                <span class="sound-name">{{ item.name || '未命名音效' }}</span>
+                <span
+                  v-if="item.userName"
+                  class="sound-user"
+                >
+                  {{ item.userName }}
+                </span>
               </div>
-              <span style="cursor: pointer; color: #409EFF;">查看文件</span>
-            </el-tooltip>
-          </div>
-          <div v-else>
-            -
-          </div>
-        </template>
-      </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['manage:focusSound:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['manage:focusSound:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+            </div>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+            <div class="sound-card-content">
+              <div
+                v-if="item.content"
+                class="sound-desc"
+                :title="item.content"
+              >
+                {{ item.content }}
+              </div>
+              <div v-else class="sound-desc empty">暂无描述</div>
+            </div>
+
+            <div class="sound-card-middle">
+              <el-button
+                v-if="item.fileUrl"
+                type="primary"
+                size="mini"
+                icon="el-icon-video-play"
+                @click="playSound(item)"
+              >
+                播放音效
+              </el-button>
+            </div>
+
+            <div class="sound-card-actions">
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(item)"
+                v-hasPermi="['manage:focusSound:edit']"
+              >修改</el-button>
+              <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(item)"
+                v-hasPermi="['manage:focusSound:remove']"
+              >删除</el-button>
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <div
+        class="load-more-wrapper"
+        v-if="focusSoundList.length < total"
+      >
+        <el-button
+          type="primary"
+          plain
+          :loading="loadingMore"
+          @click="loadMore"
+        >加载更多</el-button>
+      </div>
+
+      <div
+        class="no-data"
+        v-if="!loading && !focusSoundList.length"
+      >
+        暂无数据
+      </div>
+    </div>
 
     <!-- 添加或修改专注音效对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="音效名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入音效名称" />
         </el-form-item>
         <el-form-item label="描述">
-          <editor v-model="form.content" :min-height="192"/>
+          <el-input
+            type="textarea"
+            v-model="form.content"
+            :rows="4"
+            placeholder="请输入描述"
+          />
         </el-form-item>
-        <el-form-item label="文件地址" prop="fileUrl">
-          <file-upload v-model="form.fileUrl"/>
+        <el-form-item label="音效文件" prop="fileUrl">
+          <file-upload :file-size="50" :file-type="['MP3','mp3']" v-model="form.fileUrl"/>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -162,56 +144,26 @@
       </div>
     </el-dialog>
 
-    <!-- 专注音效导入对话框 -->
-    <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers" :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
-        <i class="el-icon-upload"></i>
-        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-        <div class="el-upload__tip text-center" slot="tip">
-          <div class="el-upload__tip" slot="tip">
-            <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的专注音效数据
-          </div>
-          <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
-        </div>
-      </el-upload>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitFileForm">确 定</el-button>
-        <el-button @click="upload.open = false">取 消</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listFocusSound, getFocusSound, delFocusSound, addFocusSound, updateFocusSound, importFocusSound, importTemplateFocusSound } from "@/api/manage/focusSound";
-import { getToken } from "@/utils/auth";
+import { listFocusSound, getFocusSound, delFocusSound, addFocusSound, updateFocusSound } from "@/api/manage/focusSound";
+import audioBus from "@/utils/audioBus";
 
 export default {
   name: "FocusSound",
   data() {
     return {
-      //表格展示列
-      columns: [
-        { key: 0, label: '音效编号', visible: true },
-          { key: 1, label: '用户编号', visible: true },
-          { key: 2, label: '音效名称', visible: true },
-          { key: 3, label: '描述', visible: true },
-          { key: 4, label: '文件地址', visible: true },
-        ],
       // 遮罩层
       loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
+      // 底部加载更多状态
+      loadingMore: false,
       // 显示搜索条件
       showSearch: true,
       // 总条数
       total: 0,
-      // 专注音效表格数据
+      // 专注音效列表数据
       focusSoundList: [],
       // 弹出层标题
       title: "",
@@ -226,25 +178,6 @@ export default {
       },
       // 表单参数
       form: {},
-      // 导出地址
-      exportUrl: 'manage/focusSound/export',
-      // 专注音效导入参数
-      upload: {
-        // 是否显示弹出层（专注音效导入）
-        open: false,
-        // 弹出层标题（专注音效导入）
-        title: "",
-        // 是否禁用上传
-        isUploading: false,
-        // 是否更新已经存在的专注音效数据
-        updateSupport: 0,
-        // 设置上传的请求头部
-        headers: { Authorization: "Bearer " + getToken() },
-        // 上传的地址
-        url: process.env.VUE_APP_BASE_API + "/manage/focusSound/importData",
-        // 下载模板的地址
-        templateUrl: 'manage/focusSound/importTemplate'
-      },
       // 表单校验
       rules: {
         userId: [
@@ -267,9 +200,12 @@ export default {
     getList() {
       this.loading = true;
       listFocusSound(this.queryParams).then(response => {
+        // 查询时重置列表
         this.focusSoundList = response.rows;
         this.total = response.total;
         this.loading = false;
+        // 更新全局播放器可用的播放列表
+        this.updateGlobalPlaylist();
       });
     },
     // 取消按钮
@@ -298,12 +234,6 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
-    },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -313,7 +243,7 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
+      const id = row.id;
       getFocusSound(id).then(response => {
         this.form = response.data;
         this.open = true;
@@ -342,46 +272,161 @@ export default {
     },
     /** 删除按钮操作 */
     handleDelete(row) {
-      const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除专注音效编号为"' + ids + '"的数据项？').then(function() {
-        return delFocusSound(ids);
+      const id = row.id;
+      this.$modal.confirm('是否确认删除专注音效编号为"' + id + '"的数据项？').then(function() {
+        return delFocusSound(id);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download(this.exportUrl, {
-        ...this.queryParams
-      }, `focusSound_${new Date().getTime()}.xlsx`)
+    /** 播放音效（mp3）- 通过全局播放器播放 */
+    playSound(item) {
+      if (!item || !item.fileUrl) {
+        this.$message.warning("没有可播放的音效文件");
+        return;
+      }
+      audioBus.$emit("play", {
+        id: item.id,
+        name: item.name,
+        userName: item.userName,
+        fileUrl: item.fileUrl,
+      });
     },
-    /** 导入按钮操作 */
-    handleImport() {
-      this.upload.title = "专注音效导入";
-      this.upload.open = true;
+    /** 底部加载更多 */
+    loadMore() {
+      if (this.loadingMore) {
+        return;
+      }
+      if (this.focusSoundList.length >= this.total) {
+        return;
+      }
+      this.loadingMore = true;
+      this.queryParams.pageNum += 1;
+      listFocusSound(this.queryParams).then(response => {
+        this.focusSoundList = this.focusSoundList.concat(response.rows);
+        this.total = response.total;
+        // 追加数据后，同步更新全局播放列表
+        this.updateGlobalPlaylist();
+      }).finally(() => {
+        this.loadingMore = false;
+      });
     },
-    /** 下载模板操作 */
-    importTemplate() {
-      this.download(this.upload.templateUrl, {
-      }, `focusSound_template_${new Date().getTime()}.xlsx`)
-    },
-    // 文件上传中处理
-    handleFileUploadProgress(event, file, fileList) {
-      this.upload.isUploading = true;
-    },
-    // 文件上传成功处理
-    handleFileSuccess(response, file, fileList) {
-      this.upload.open = false;
-      this.upload.isUploading = false;
-      this.$refs.upload.clearFiles();
-      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
-      this.getList();
-    },
-    // 提交上传文件
-    submitFileForm() {
-      this.$refs.upload.submit();
+    // 同步当前查询结果到全局播放器的播放列表
+    updateGlobalPlaylist() {
+      const playlist = this.focusSoundList.map(item => ({
+        id: item.id,
+        name: item.name,
+        userName: item.userName,
+        fileUrl: item.fileUrl,
+      }));
+      audioBus.$emit("updatePlaylist", playlist);
     }
   }
 };
 </script>
+
+<style scoped>
+.sound-card-list {
+  margin-top: 14px;
+}
+
+.sound-card {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sound-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.sound-card ::v-deep .el-card__body {
+  padding: 14px 16px 12px;
+}
+
+.sound-card-header {
+  margin-bottom: 2px;
+}
+
+.sound-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sound-name {
+  flex: 1;
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound-user {
+  font-size: 12px;
+  color: #909399;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: #f4f4f5;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sound-card-content {
+  font-size: 13px;
+  color: #606266;
+  margin: 6px 0 10px;
+  min-height: 40px;
+}
+
+.sound-desc {
+  max-height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-all;
+}
+
+.sound-desc.empty {
+  color: #C0C4CC;
+}
+
+.sound-card-middle {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.sound-card-actions {
+  border-top: 1px solid #f0f2f5;
+  padding-top: 8px;
+  margin-top: auto;
+  text-align: right;
+}
+
+.load-more-wrapper {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+
+.no-data {
+  text-align: center;
+  color: #909399;
+  padding: 40px 0;
+}
+</style>

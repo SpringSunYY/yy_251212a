@@ -1,9 +1,11 @@
 package com.lz.manage.model.dto.focusSound;
 
-import java.io.Serializable;
+import com.lz.manage.model.domain.FocusSound;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
-import com.lz.manage.model.domain.FocusSound;
+
+import java.io.Serializable;
+
 /**
  * 专注音效Vo对象 tb_focus_sound
  *
@@ -11,20 +13,27 @@ import com.lz.manage.model.domain.FocusSound;
  * @date 2025-12-17
  */
 @Data
-public class FocusSoundEdit implements Serializable
-{
+public class FocusSoundEdit implements Serializable {
     private static final long serialVersionUID = 1L;
     private Long id;
-    /** 用户编号 */
+    /**
+     * 用户编号
+     */
     private Long userId;
 
-    /** 音效名称 */
+    /**
+     * 音效名称
+     */
     private String name;
 
-    /** 描述 */
+    /**
+     * 描述
+     */
     private String content;
 
-    /** 文件地址 */
+    /**
+     * 文件地址
+     */
     private String fileUrl;
 
     /**

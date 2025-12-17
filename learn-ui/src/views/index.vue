@@ -12,6 +12,14 @@
       </div>
     </div>
 
+    <!-- 专注模式入口 -->
+    <div class="focus-entry" v-hasPermi="['manage:focusSession:add']">
+      <el-button type="primary" icon="el-icon-time" @click="openFocusDialog">
+        开始专注模式
+      </el-button>
+    </div>
+
+
     <!-- 待办任务时间视图 -->
     <el-card class="task-card" shadow="hover">
       <div slot="header" class="task-card-header">
@@ -27,7 +35,7 @@
       />
 
       <div v-else class="task-timeline-wrapper">
-        <el-skeleton v-if="loading" animated :rows="4" />
+        <el-skeleton v-if="loading" animated :rows="4"/>
 
         <el-timeline v-else>
           <el-timeline-item
@@ -41,13 +49,13 @@
                 <span class="task-title">{{ item.title }}</span>
                 <el-tag
                   v-if="item.priority"
-            size="mini"
+                  size="mini"
                   :type="getPriorityTagType(item.priority)"
                   class="task-priority"
                 >
                   优先级：{{ item.priority }}
                 </el-tag>
-          </div>
+              </div>
               <div class="task-meta">
                 <span v-if="item.dueTime">
                   截止：{{ formatDate(item.dueTime) }}
@@ -55,17 +63,63 @@
                 <span v-if="item.createTime">
                   创建：{{ formatDate(item.createTime) }}
                 </span>
-          </div>
-          </div>
+              </div>
+            </div>
           </el-timeline-item>
         </el-timeline>
-          </div>
-        </el-card>
+      </div>
+    </el-card>
+
+    <!-- 开始专注模式对话框 -->
+    <el-dialog
+      title="开始专注模式"
+      :visible.sync="focusDialogVisible"
+      width="400px"
+      append-to-body
+    >
+      <el-form
+        ref="focusForm"
+        :model="focusForm"
+        :rules="focusFormRules"
+        label-width="80px"
+      >
+        <el-form-item label="专注标题" prop="focusTitle">
+          <el-input
+            v-model="focusForm.focusTitle"
+            placeholder="请输入本次专注的标题"
+            maxlength="50"
+            show-word-limit
+          />
+        </el-form-item>
+        <el-form-item label="专注密码" prop="focusPassword">
+          <el-input
+            v-model="focusForm.focusPassword"
+            type="password"
+            placeholder="请输入本次专注的密码"
+            show-password
+          />
+        </el-form-item>
+        <el-form-item label="专注模式" prop="focusMode">
+          <el-input
+            v-model="focusForm.focusMode"
+            placeholder="例如：番茄钟、深度工作等"
+            maxlength="50"
+            show-word-limit
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="cancelFocusDialog">取 消</el-button>
+        <el-button type="primary" :loading="focusDialogLoading" @click="handleStartFocus">
+          确 定
+        </el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listTask } from "@/api/manage/task";
+import {listTask} from "@/api/manage/task";
 
 export default {
   name: "Index",
@@ -76,7 +130,26 @@ export default {
       now: new Date(),
       timer: null,
       loading: false,
-      taskList: []
+      taskList: [],
+      // 专注模式
+      focusDialogVisible: false,
+      focusForm: {
+        focusTitle: "",
+        focusPassword: "",
+        focusMode: ""
+      },
+      focusDialogLoading: false,
+      focusFormRules: {
+        focusTitle: [
+          {required: true, message: "请输入专注标题", trigger: "blur"}
+        ],
+        focusPassword: [
+          {required: true, message: "请输入专注密码", trigger: "blur"}
+        ],
+        focusMode: [
+          {required: true, message: "请输入专注模式", trigger: "blur"}
+        ]
+      }
     };
   },
   computed: {
@@ -105,6 +178,45 @@ export default {
     }
   },
   methods: {
+    /** 打开专注模式对话框 */
+    openFocusDialog() {
+      this.focusForm.focusTitle = "";
+      this.focusForm.focusPassword = "";
+      this.focusForm.focusMode = "";
+      this.focusDialogVisible = true;
+    },
+    /** 取消专注模式对话框 */
+    cancelFocusDialog() {
+      if (this.$refs.focusForm) {
+        this.$refs.focusForm.resetFields();
+      }
+      this.focusDialogVisible = false;
+    },
+    /** 提交并开始专注模式（仅前端记录，不立即入库） */
+    handleStartFocus() {
+      this.$refs.focusForm.validate(valid => {
+        if (!valid) return;
+        if (!this.userId) {
+          this.$modal && this.$modal.msgError && this.$modal.msgError("用户信息未初始化，请稍后重试");
+          return;
+        }
+        this.focusDialogLoading = true;
+        const startTime = Date.now();
+        // 将当前专注信息仅保存在前端 sessionStorage，供专注页使用
+        const focusInfo = {
+          userId: this.userId,
+          focusTitle: this.focusForm.focusTitle,
+          focusPassword: this.focusForm.focusPassword,
+          focusMode: this.focusForm.focusMode,
+          startTime
+        };
+        window.sessionStorage.setItem("currentFocusSession", JSON.stringify(focusInfo));
+        this.focusDialogVisible = false;
+        this.focusDialogLoading = false;
+        // 跳转到专注模式页面（无侧边栏）
+        this.$router.push({path: "/focus-mode"});
+      });
+    },
     startTimer() {
       this.timer = setInterval(() => {
         this.now = new Date();
@@ -180,6 +292,12 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  .focus-entry {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    text-align: right;
+  }
 
   .home-header {
     display: flex;

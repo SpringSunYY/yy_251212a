@@ -25,6 +25,7 @@ public class FocusSessionVo implements Serializable
 
     /** 用户编号 */
     private Long userId;
+    private String userName;
 
     /** 专注标题 */
     private String focusTitle;
@@ -33,11 +34,11 @@ public class FocusSessionVo implements Serializable
     private String focusPassword;
 
     /** 开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
     /** 结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
     /** 专注时长（秒） */

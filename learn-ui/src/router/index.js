@@ -51,6 +51,12 @@ export const constantRoutes = [
     component: () => import('@/views/register'),
     hidden: true
   },
+  // 专注模式页面（无侧边栏，全屏显示）
+  {
+    path: '/focus-mode',
+    component: () => import('@/views/focusMode/index'),
+    hidden: true
+  },
   {
     path: '/404',
     component: () => import('@/views/error/404'),

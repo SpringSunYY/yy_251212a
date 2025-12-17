@@ -16,7 +16,7 @@ import com.lz.manage.model.domain.HabitCheckin;
 public class HabitCheckinEdit implements Serializable
 {
     private static final long serialVersionUID = 1L;
-
+    private Long id;
     /** 习惯编号 */
     private Long habitId;
 

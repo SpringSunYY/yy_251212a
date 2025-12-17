@@ -16,7 +16,7 @@ import com.lz.manage.model.domain.Habit;
 public class HabitEdit implements Serializable
 {
     private static final long serialVersionUID = 1L;
-
+    private Long id;
     /** 用户编号 */
     private Long userId;
 

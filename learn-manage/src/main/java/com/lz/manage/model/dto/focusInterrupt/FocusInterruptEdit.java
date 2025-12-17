@@ -16,7 +16,7 @@ import com.lz.manage.model.domain.FocusInterrupt;
 public class FocusInterruptEdit implements Serializable
 {
     private static final long serialVersionUID = 1L;
-
+    private Long id;
     /** 用户编号 */
     private Long userId;
 

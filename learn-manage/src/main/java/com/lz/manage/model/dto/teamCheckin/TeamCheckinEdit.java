@@ -16,7 +16,7 @@ import com.lz.manage.model.domain.TeamCheckin;
 public class TeamCheckinEdit implements Serializable
 {
     private static final long serialVersionUID = 1L;
-
+    private Long id;
     /** 队伍编号 */
     private Long teamId;
 

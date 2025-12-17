@@ -16,7 +16,7 @@ import com.lz.manage.model.domain.Team;
 public class TeamEdit implements Serializable
 {
     private static final long serialVersionUID = 1L;
-
+    private Long id;
     /** 队伍名称 */
     private String name;
 

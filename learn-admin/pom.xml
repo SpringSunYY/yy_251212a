@@ -60,6 +60,10 @@
             <groupId>com.lz</groupId>
             <artifactId>learn-generator</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.lz</groupId>
+            <artifactId>learn-manage</artifactId>
+        </dependency>
 
     </dependencies>
 

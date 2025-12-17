@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lz.manage.mapper.FocusSessionMapper">
+    
+    <resultMap type="FocusSession" id="FocusSessionResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="focusTitle"    column="focus_title"    />
+        <result property="focusPassword"    column="focus_password"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="duration"    column="duration"    />
+        <result property="focusMode"    column="focus_mode"    />
+        <result property="content"    column="content"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectFocusSessionVo">
+        select id, user_id, focus_title, focus_password, start_time, end_time, duration, focus_mode, content, create_time, update_time from tb_focus_session
+    </sql>
+
+    <select id="selectFocusSessionList" parameterType="FocusSession" resultMap="FocusSessionResult">
+        <include refid="selectFocusSessionVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="focusTitle != null  and focusTitle != ''"> and focus_title like concat('%', #{focusTitle}, '%')</if>
+            <if test="focusMode != null  and focusMode != ''"> and focus_mode like concat('%', #{focusMode}, '%')</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''"> and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectFocusSessionById" parameterType="Long" resultMap="FocusSessionResult">
+        <include refid="selectFocusSessionVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFocusSession" parameterType="FocusSession" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_focus_session
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="focusTitle != null and focusTitle != ''">focus_title,</if>
+            <if test="focusPassword != null and focusPassword != ''">focus_password,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="duration != null">duration,</if>
+            <if test="focusMode != null">focus_mode,</if>
+            <if test="content != null">content,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="focusTitle != null and focusTitle != ''">#{focusTitle},</if>
+            <if test="focusPassword != null and focusPassword != ''">#{focusPassword},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="duration != null">#{duration},</if>
+            <if test="focusMode != null">#{focusMode},</if>
+            <if test="content != null">#{content},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFocusSession" parameterType="FocusSession">
+        update tb_focus_session
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="focusTitle != null and focusTitle != ''">focus_title = #{focusTitle},</if>
+            <if test="focusPassword != null and focusPassword != ''">focus_password = #{focusPassword},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="duration != null">duration = #{duration},</if>
+            <if test="focusMode != null">focus_mode = #{focusMode},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFocusSessionById" parameterType="Long">
+        delete from tb_focus_session where id = #{id}
+    </delete>
+
+    <delete id="deleteFocusSessionByIds" parameterType="String">
+        delete from tb_focus_session where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

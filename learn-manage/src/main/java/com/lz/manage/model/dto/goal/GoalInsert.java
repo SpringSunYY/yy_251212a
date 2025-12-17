@@ -1,0 +1,54 @@
+package com.lz.manage.model.dto.goal;
+
+import java.io.Serializable;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+import org.springframework.beans.BeanUtils;
+import com.lz.manage.model.domain.Goal;
+/**
+ * 目标Vo对象 tb_goal
+ *
+ * @author ruoyi
+ * @date 2025-12-17
+ */
+@Data
+public class GoalInsert implements Serializable
+{
+    private static final long serialVersionUID = 1L;
+
+    /** 用户编号 */
+    private Long userId;
+
+    /** 目标名称 */
+    private String title;
+
+    /** 开始日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date startDate;
+
+    /** 结束日期 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date endDate;
+
+    /** 描述 */
+    private String content;
+
+    /** 状态（0进行中 1完成） */
+    private Long status;
+
+    /**
+     * 对象转封装类
+     *
+     * @param goalInsert 插入对象
+     * @return GoalInsert
+     */
+    public static Goal insertToObj(GoalInsert goalInsert) {
+        if (goalInsert == null) {
+            return null;
+        }
+        Goal goal = new Goal();
+        BeanUtils.copyProperties(goalInsert, goal);
+        return goal;
+    }
+}

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lz.manage.mapper.FocusSoundMapper">
+    
+    <resultMap type="FocusSound" id="FocusSoundResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="name"    column="name"    />
+        <result property="content"    column="content"    />
+        <result property="fileUrl"    column="file_url"    />
+    </resultMap>
+
+    <sql id="selectFocusSoundVo">
+        select id, user_id, name, content, file_url from tb_focus_sound
+    </sql>
+
+    <select id="selectFocusSoundList" parameterType="FocusSound" resultMap="FocusSoundResult">
+        <include refid="selectFocusSoundVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectFocusSoundById" parameterType="Long" resultMap="FocusSoundResult">
+        <include refid="selectFocusSoundVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFocusSound" parameterType="FocusSound" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_focus_sound
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="content != null">content,</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="content != null">#{content},</if>
+            <if test="fileUrl != null and fileUrl != ''">#{fileUrl},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFocusSound" parameterType="FocusSound">
+        update tb_focus_sound
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="fileUrl != null and fileUrl != ''">file_url = #{fileUrl},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFocusSoundById" parameterType="Long">
+        delete from tb_focus_sound where id = #{id}
+    </delete>
+
+    <delete id="deleteFocusSoundByIds" parameterType="String">
+        delete from tb_focus_sound where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

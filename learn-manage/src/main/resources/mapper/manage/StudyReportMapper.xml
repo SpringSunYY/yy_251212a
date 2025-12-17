@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lz.manage.mapper.StudyReportMapper">
+    
+    <resultMap type="StudyReport" id="StudyReportResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="reportType"    column="report_type"    />
+        <result property="content"    column="content"    />
+        <result property="evaluate"    column="evaluate"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectStudyReportVo">
+        select id, user_id, report_type, content, evaluate, create_time, update_time from tb_study_report
+    </sql>
+
+    <select id="selectStudyReportList" parameterType="StudyReport" resultMap="StudyReportResult">
+        <include refid="selectStudyReportVo"/>
+        <where>  
+            <if test="id != null "> and id = #{id}</if>
+            <if test="reportType != null  and reportType != ''"> and report_type like concat('%', #{reportType}, '%')</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
+            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''"> and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectStudyReportById" parameterType="Long" resultMap="StudyReportResult">
+        <include refid="selectStudyReportVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertStudyReport" parameterType="StudyReport" useGeneratedKeys="true" keyProperty="id">
+        insert into tb_study_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="reportType != null and reportType != ''">report_type,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="evaluate != null">evaluate,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="reportType != null and reportType != ''">#{reportType},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="evaluate != null">#{evaluate},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStudyReport" parameterType="StudyReport">
+        update tb_study_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="reportType != null and reportType != ''">report_type = #{reportType},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="evaluate != null">evaluate = #{evaluate},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStudyReportById" parameterType="Long">
+        delete from tb_study_report where id = #{id}
+    </delete>
+
+    <delete id="deleteStudyReportByIds" parameterType="String">
+        delete from tb_study_report where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

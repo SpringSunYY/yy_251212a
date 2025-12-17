@@ -233,6 +233,11 @@
                 <artifactId>learn-common</artifactId>
                 <version>${learn.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.lz</groupId>
+                <artifactId>learn-manage</artifactId>
+                <version>${learn.version}</version>
+            </dependency>
 
         </dependencies>
     </dependencyManagement>
@@ -244,6 +249,7 @@
         <module>learn-quartz</module>
         <module>learn-generator</module>
         <module>learn-common</module>
+        <module>learn-manage</module>
     </modules>
     <packaging>pom</packaging>
 

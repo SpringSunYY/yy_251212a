@@ -11,13 +11,16 @@ import com.lz.common.utils.bean.BeanValidators;
 import com.lz.common.utils.spring.SpringUtils;
 import com.lz.manage.mapper.TeamMapper;
 import com.lz.manage.model.domain.Team;
+import com.lz.manage.model.domain.TeamMembers;
 import com.lz.manage.model.dto.team.TeamQuery;
 import com.lz.manage.model.vo.team.TeamVo;
+import com.lz.manage.service.ITeamMembersService;
 import com.lz.manage.service.ITeamService;
 import com.lz.system.service.ISysUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.validation.Validator;
@@ -44,6 +47,9 @@ public class TeamServiceImpl extends ServiceImpl<TeamMapper, Team> implements IT
 
     @Resource
     private ISysUserService sysUserService;
+
+    @Resource
+    private ITeamMembersService teamMembersService;
 
     {
         validator = SpringUtils.getBean(Validator.class);
@@ -86,11 +92,18 @@ public class TeamServiceImpl extends ServiceImpl<TeamMapper, Team> implements IT
      * @param team 组队
      * @return 结果
      */
+    @Transactional
     @Override
     public int insertTeam(Team team) {
         team.setUserId(SecurityUtils.getUserId());
         team.setCreateTime(DateUtils.getNowDate());
-        return teamMapper.insertTeam(team);
+        int i = teamMapper.insertTeam(team);
+        //添加一条队员信息
+        TeamMembers teamMembers = new TeamMembers();
+        teamMembers.setTeamId(team.getId());
+        teamMembers.setUserId(team.getUserId());
+        teamMembersService.insertTeamMembers(teamMembers);
+        return i;
     }
 
     /**

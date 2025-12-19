@@ -1,26 +1,42 @@
 package com.lz.manage.model.dto.teamMembers;
 
-import java.util.Map;
-import java.io.Serializable;
-import lombok.Data;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import org.springframework.beans.BeanUtils;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.lz.manage.model.domain.TeamMembers;
+import lombok.Data;
+import org.springframework.beans.BeanUtils;
+
+import java.io.Serializable;
+import java.util.Map;
+
 /**
  * 队员Query对象 tb_team_members
  *
  * @author ruoyi
- * @date 2025-12-17
+ * @date 2025-12-19
  */
 @Data
-public class TeamMembersQuery implements Serializable
-{
+public class TeamMembersQuery implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** 请求参数 */
+    /**
+     * 队员编号
+     */
+    private Long id;
+
+    /**
+     * 队伍编号
+     */
+    private Long teamId;
+
+    /**
+     * 用户编号
+     */
+    private Long userId;
+
+    /**
+     * 请求参数
+     */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     @TableField(exist = false)
     private Map<String, Object> params;

@@ -1,25 +1,35 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lz.manage.mapper.TeamMembersMapper">
-    
+
     <resultMap type="TeamMembers" id="TeamMembersResult">
-        <result property="id"    column="id"    />
-        <result property="teamId"    column="team_id"    />
-        <result property="userId"    column="user_id"    />
+        <result property="id" column="id"/>
+        <result property="teamId" column="team_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
     </resultMap>
 
     <sql id="selectTeamMembersVo">
-        select id, team_id, user_id from tb_team_members
+        select id, team_id, user_id, remark, create_time
+        from tb_team_members
     </sql>
 
     <select id="selectTeamMembersList" parameterType="TeamMembers" resultMap="TeamMembersResult">
         <include refid="selectTeamMembersVo"/>
-        <where>  
+        <where>
+            <if test="id != null ">and id = #{id}</if>
+            <if test="teamId != null ">and team_id = #{teamId}</if>
+            <if test="userId != null ">and user_id = #{userId}</if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}
+            </if>
         </where>
+        order by create_time desc
     </select>
-    
+
     <select id="selectTeamMembersById" parameterType="Long" resultMap="TeamMembersResult">
         <include refid="selectTeamMembersVo"/>
         where id = #{id}
@@ -30,11 +40,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="teamId != null">team_id,</if>
             <if test="userId != null">user_id,</if>
-         </trim>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="teamId != null">#{teamId},</if>
             <if test="userId != null">#{userId},</if>
-         </trim>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
     </insert>
 
     <update id="updateTeamMembers" parameterType="TeamMembers">
@@ -42,16 +56,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="SET" suffixOverrides=",">
             <if test="teamId != null">team_id = #{teamId},</if>
             <if test="userId != null">user_id = #{userId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
         </trim>
         where id = #{id}
     </update>
 
     <delete id="deleteTeamMembersById" parameterType="Long">
-        delete from tb_team_members where id = #{id}
+        delete
+        from tb_team_members
+        where id = #{id}
     </delete>
 
     <delete id="deleteTeamMembersByIds" parameterType="String">
-        delete from tb_team_members where id in 
+        delete from tb_team_members where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

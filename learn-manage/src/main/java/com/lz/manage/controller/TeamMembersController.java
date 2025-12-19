@@ -90,6 +90,7 @@ public class TeamMembersController extends BaseController
     public AjaxResult add(@RequestBody TeamMembersInsert teamMembersInsert)
     {
         TeamMembers teamMembers = TeamMembersInsert.insertToObj(teamMembersInsert);
+        teamMembers.setUserId(getUserId());
         return toAjax(teamMembersService.insertTeamMembers(teamMembers));
     }
 

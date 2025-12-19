@@ -12,27 +12,42 @@
       </div>
     </div>
 
-    <!-- 专注模式入口 -->
-    <div class="focus-entry">
-      <el-button
-        type="primary"
-        icon="el-icon-time"
-        @click="openFocusDialog"
-        v-hasPermi="['manage:focusSession:add']"
-      >
-        开始专注模式
-      </el-button>
-      <el-button
-        type="warning"
-        icon="el-icon-no-smoking"
-        @click="openInterruptDialog"
-        v-hasPermi="['manage:focusInterrupt:add']"
-        style="margin-left: 8px"
-      >
-        开始干扰屏蔽
-      </el-button>
-    </div>
-
+    <el-row :gutter="10" class="chart-container">
+      <el-col :span="12" class="chart-wrapper">
+        <div class="chart-inner">
+          <div class="chart-body">
+            <BarAutoCarouselCharts/>
+          </div>
+          <div class="chart-footer">
+            <el-button
+              type="primary"
+              icon="el-icon-time"
+              @click="openFocusDialog"
+              v-hasPermi="['manage:focusSession:add']"
+            >
+              开始专注模式
+            </el-button>
+          </div>
+        </div>
+      </el-col>
+      <el-col :span="12" class="chart-wrapper">
+        <div class="chart-inner">
+          <div class="chart-body">
+            <LineSimpleCharts/>
+          </div>
+          <div class="chart-footer">
+            <el-button
+              type="warning"
+              icon="el-icon-no-smoking"
+              @click="openInterruptDialog"
+              v-hasPermi="['manage:focusInterrupt:add']"
+            >
+              开始干扰屏蔽
+            </el-button>
+          </div>
+        </div>
+      </el-col>
+    </el-row>
 
     <!-- 待办任务 + 未读通知 左右布局 -->
     <div class="home-main">
@@ -219,11 +234,14 @@
 </template>
 
 <script>
-import { listTask } from "@/api/manage/task";
-import { listNotification } from "@/api/manage/notification";
+import {listTask} from "@/api/manage/task";
+import {listNotification} from "@/api/manage/notification";
+import BarAutoCarouselCharts from "@/components/BarAutoCarouselCharts/index.vue";
+import LineSimpleCharts from "@/components/LineSimpleCharts/index.vue";
 
 export default {
   name: "Index",
+  components: {LineSimpleCharts, BarAutoCarouselCharts},
   data() {
     return {
       username: "",
@@ -264,7 +282,7 @@ export default {
       interruptDialogLoading: false,
       interruptFormRules: {
         focusTitle: [
-          { required: true, message: "请输入干扰标题", trigger: "blur" }
+          {required: true, message: "请输入干扰标题", trigger: "blur"}
         ]
       }
     };
@@ -370,7 +388,7 @@ export default {
         this.interruptDialogVisible = false;
         this.interruptDialogLoading = false;
         // 跳转到干扰屏蔽模式页面（无侧边栏）
-        this.$router.push({ path: "/interrupt-mode" });
+        this.$router.push({path: "/interrupt-mode"});
       });
     },
     startTimer() {
@@ -470,16 +488,39 @@ export default {
   flex-direction: column;
   gap: 16px;
 
+  .chart-container {
+    .chart-wrapper {
+      height: 40vh;
+      padding: 0 4px 0 0;
+
+      .chart-inner {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        padding: 12px 16px 10px;
+        box-sizing: border-box;
+      }
+
+      .chart-body {
+        flex: 1;
+        overflow: hidden;
+      }
+
+      .chart-footer {
+        text-align: right;
+        padding-top: 8px;
+      }
+    }
+  }
+
+
   .home-main {
     display: flex;
     gap: 16px;
     align-items: flex-start;
-  }
-
-  .focus-entry {
-    margin-top: 8px;
-    margin-bottom: 8px;
-    text-align: right;
   }
 
   .home-header {
@@ -521,6 +562,7 @@ export default {
 
   .task-card {
     flex: 2;
+
     .task-card-header {
       display: flex;
       justify-content: space-between;

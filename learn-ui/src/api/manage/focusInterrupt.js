@@ -9,6 +9,14 @@ export function listFocusInterrupt(query) {
   })
 }
 
+//统计
+export function statisticsFocusInterrupt() {
+  return request({
+    url: '/manage/focusInterrupt/statistics',
+    method: 'get'
+  })
+}
+
 // 查询干扰屏蔽详细
 export function getFocusInterrupt(id) {
   return request({

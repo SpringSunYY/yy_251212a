@@ -34,7 +34,9 @@
       <el-col :span="12" class="chart-wrapper">
         <div class="chart-inner">
           <div class="chart-body">
-            <LineSimpleCharts/>
+            <LineSimpleCharts
+              :chart-data="focusInterruptData"
+              :chart-name="focusInterruptName"/>
           </div>
           <div class="chart-footer">
             <el-button
@@ -240,6 +242,7 @@ import {listNotification} from "@/api/manage/notification";
 import BarAutoCarouselCharts from "@/components/BarAutoCarouselCharts/index.vue";
 import LineSimpleCharts from "@/components/LineSimpleCharts/index.vue";
 import {statisticsFocusSession} from "@/api/manage/focusSession";
+import {statisticsFocusInterrupt} from "@/api/manage/focusInterrupt";
 
 export default {
   name: "Index",
@@ -248,6 +251,8 @@ export default {
     return {
       focusSessionData: {},
       focusSessionName: "专注记录统计（单位：小时）",
+      focusInterruptData: {},
+      focusInterruptName: "干扰屏蔽记录统计（单位：小时）",
       username: "",
       userId: "",
       now: new Date(),
@@ -311,6 +316,7 @@ export default {
     this.loadTasks();
     this.loadNotifications();
     this.getFocusSessionData();
+    this.getFocusInterruptData();
   },
   beforeDestroy() {
     if (this.timer) {
@@ -319,6 +325,27 @@ export default {
     }
   },
   methods: {
+    getFocusInterruptData() {
+      statisticsFocusInterrupt().then(res => {
+        if (!res.data || !res.data.names || !res.data.values) {
+          return;
+        }
+        var names = []
+        var values = []
+        res.data.names.forEach((name, index) => {
+          names.push(name)
+          var value = res.data.values[index]
+          // 将时间转换为小时
+          value = value / 3600
+          value = value.toFixed(3)
+          values.push(value)
+        })
+        this.focusInterruptData = {
+          names: names,
+          values: values
+        };
+      })
+    },
     getFocusSessionData() {
       statisticsFocusSession().then(res => {
         if (!res.data || !res.data.names || !res.data.values) {

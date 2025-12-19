@@ -41,6 +41,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectFocusInterruptVo"/>
         where id = #{id}
     </select>
+    <select id="statistics" resultType="com.lz.manage.model.statistics.po.StatisticsPo">
+        select sum(duration) as value ,DATE(create_time) as name
+        from tb_focus_interrupt
+        where user_id = #{userId}
+        group by name
+        order by name
+    </select>
 
     <insert id="insertFocusInterrupt" parameterType="FocusInterrupt" useGeneratedKeys="true" keyProperty="id">
         insert into tb_focus_interrupt

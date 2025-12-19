@@ -13,6 +13,8 @@ import com.lz.common.utils.spring.SpringUtils;
 import com.lz.manage.mapper.FocusInterruptMapper;
 import com.lz.manage.model.domain.FocusInterrupt;
 import com.lz.manage.model.dto.focusInterrupt.FocusInterruptQuery;
+import com.lz.manage.model.statistics.po.StatisticsPo;
+import com.lz.manage.model.statistics.vo.StatisticsVo;
 import com.lz.manage.model.vo.focusInterrupt.FocusInterruptVo;
 import com.lz.manage.service.IFocusInterruptService;
 import com.lz.system.service.ISysUserService;
@@ -235,6 +237,19 @@ public class FocusInterruptServiceImpl extends ServiceImpl<FocusInterruptMapper,
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
         }
         return successMsg.toString();
+    }
+
+    @Override
+    public StatisticsVo statistics(Long userId) {
+        List<StatisticsPo> statistics = focusInterruptMapper.statistics(userId);
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<Long> values = new ArrayList<>();
+        for (StatisticsPo statisticsPo : statistics) {
+            names.add(statisticsPo.getName());
+            values.add(statisticsPo.getValue());
+        }
+        return new StatisticsVo(names, values);
+
     }
 
 }

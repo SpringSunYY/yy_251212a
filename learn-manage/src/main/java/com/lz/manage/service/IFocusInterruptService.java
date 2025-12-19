@@ -2,6 +2,7 @@ package com.lz.manage.service;
 
 import java.util.List;
 import com.lz.manage.model.domain.FocusInterrupt;
+import com.lz.manage.model.statistics.vo.StatisticsVo;
 import com.lz.manage.model.vo.focusInterrupt.FocusInterruptVo;
 import com.lz.manage.model.dto.focusInterrupt.FocusInterruptQuery;
 
@@ -9,7 +10,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 /**
  * 干扰屏蔽Service接口
- * 
+ *
  * @author ruoyi
  * @date 2025-12-17
  */
@@ -18,7 +19,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
     //region mybatis代码
     /**
      * 查询干扰屏蔽
-     * 
+     *
      * @param id 干扰屏蔽主键
      * @return 干扰屏蔽
      */
@@ -26,7 +27,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
 
     /**
      * 查询干扰屏蔽列表
-     * 
+     *
      * @param focusInterrupt 干扰屏蔽
      * @return 干扰屏蔽集合
      */
@@ -34,7 +35,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
 
     /**
      * 新增干扰屏蔽
-     * 
+     *
      * @param focusInterrupt 干扰屏蔽
      * @return 结果
      */
@@ -42,7 +43,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
 
     /**
      * 修改干扰屏蔽
-     * 
+     *
      * @param focusInterrupt 干扰屏蔽
      * @return 结果
      */
@@ -50,7 +51,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
 
     /**
      * 批量删除干扰屏蔽
-     * 
+     *
      * @param ids 需要删除的干扰屏蔽主键集合
      * @return 结果
      */
@@ -58,7 +59,7 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
 
     /**
      * 删除干扰屏蔽信息
-     * 
+     *
      * @param id 干扰屏蔽主键
      * @return 结果
      */
@@ -89,4 +90,12 @@ public interface IFocusInterruptService extends IService<FocusInterrupt>
      * @return 结果
      */
     public String importFocusInterruptData(List<FocusInterrupt> focusInterruptList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 获取统计数据
+     *
+     * @param userId 用户id
+     * @return 统计数据
+     */
+    StatisticsVo statistics(Long userId);
 }

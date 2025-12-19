@@ -360,6 +360,7 @@ export default {
       this.daterangeCheckinDate = [];
       this.daterangeCreateTime = [];
       this.resetForm("queryForm");
+      this.queryParams.habitId = this.habitId;
       this.handleQuery();
     },
     // 多选框选中数据

@@ -99,7 +99,13 @@
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="成就编号" align="center" v-if="columns[0].visible" prop="id"/>
       <el-table-column label="成就名称" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
-                       prop="title"/>
+                       prop="title">
+        <template slot-scope="scope">
+          <router-link :to="'/learnManage/userAchievement?achievementId=' + scope.row.id" class="link-type">
+            <span>{{ scope.row.title }}</span>
+          </router-link>
+        </template>
+      </el-table-column>
       <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
                        prop="description"/>
       <el-table-column label="创建时间" align="center" v-if="columns[3].visible" prop="createTime" width="180">

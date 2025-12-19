@@ -101,7 +101,7 @@
       <el-table-column label="成就名称" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
                        prop="title">
         <template slot-scope="scope">
-          <router-link :to="{ name: 'UserAchievement', query: { Achievement: scope.row.id } }" class="link-type">
+          <router-link :to="{ name: 'UserAchievement', query: { achievementId: scope.row.id } }" class="link-type">
             <span>{{ scope.row.title }}</span>
           </router-link>
         </template>

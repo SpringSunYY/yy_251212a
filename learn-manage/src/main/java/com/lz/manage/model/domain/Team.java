@@ -35,8 +35,11 @@ public class Team implements Serializable
     private String name;
 
     /** 队长 */
-    @Excel(name = "队长")
+    @Excel(name = "队长",type = Excel.Type.IMPORT)
     private Long userId;
+    @Excel(name = "队长",type = Excel.Type.EXPORT)
+    @TableField(exist = false)
+    private String userName;
 
     /** 描述 */
     @Excel(name = "描述")

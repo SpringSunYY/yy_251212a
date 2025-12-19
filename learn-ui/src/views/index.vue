@@ -5,6 +5,15 @@
       <div class="home-header-left">
         <div class="home-welcome">你好，{{ username || '用户' }}</div>
         <div class="home-subtitle">这里是你的待办任务时间视图</div>
+        <el-button
+          type="info"
+          icon="el-icon-connection"
+          @click="goToOfflineMode"
+          size="small"
+          style="margin-top: 8px"
+        >
+          离线模式
+        </el-button>
       </div>
       <div class="home-header-right">
         <div class="home-time-label">当前时间</div>
@@ -233,6 +242,7 @@
         </el-button>
       </div>
     </el-dialog>
+
   </div>
 </template>
 
@@ -443,6 +453,10 @@ export default {
         // 跳转到干扰屏蔽模式页面（无侧边栏）
         this.$router.push({path: "/interrupt-mode"});
       });
+    },
+    /** 跳转到离线模式页面 */
+    goToOfflineMode() {
+      this.$router.push({path: "/offline-mode"});
     },
     startTimer() {
       this.timer = setInterval(() => {

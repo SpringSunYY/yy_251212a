@@ -63,6 +63,12 @@ export const constantRoutes = [
     component: () => import('@/views/interruptMode/index'),
     hidden: true
   },
+  // 离线模式页面（无侧边栏，全屏显示，假页面）
+  {
+    path: '/offline-mode',
+    component: () => import('@/views/offlineMode/index'),
+    hidden: true
+  },
   {
     path: '/404',
     component: () => import('@/views/error/404'),

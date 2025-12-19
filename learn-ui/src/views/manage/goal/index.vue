@@ -114,7 +114,7 @@
     <el-table v-loading="loading" :data="goalList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="目标编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userId" />
+        <el-table-column label="用户" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userName" />
         <el-table-column label="目标名称" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="title" />
         <el-table-column label="开始日期" align="center" v-if="columns[3].visible" prop="startDate" width="180">
         <template slot-scope="scope">
@@ -173,9 +173,6 @@
     <!-- 添加或修改目标对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="目标名称" prop="title">
           <el-input v-model="form.title" placeholder="请输入目标名称" />
         </el-form-item>
@@ -204,7 +201,7 @@
               v-for="dict in dict.type.learn_status"
               :key="dict.value"
               :label="dict.label"
-              :value="parseInt(dict.value)"
+              :value="dict.value"
             ></el-option>
           </el-select>
         </el-form-item>

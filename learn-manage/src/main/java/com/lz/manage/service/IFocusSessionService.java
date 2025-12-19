@@ -2,6 +2,7 @@ package com.lz.manage.service;
 
 import java.util.List;
 import com.lz.manage.model.domain.FocusSession;
+import com.lz.manage.model.statistics.vo.StatisticsVo;
 import com.lz.manage.model.vo.focusSession.FocusSessionVo;
 import com.lz.manage.model.dto.focusSession.FocusSessionQuery;
 
@@ -9,7 +10,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 /**
  * 专注记录Service接口
- * 
+ *
  * @author ruoyi
  * @date 2025-12-17
  */
@@ -18,7 +19,7 @@ public interface IFocusSessionService extends IService<FocusSession>
     //region mybatis代码
     /**
      * 查询专注记录
-     * 
+     *
      * @param id 专注记录主键
      * @return 专注记录
      */
@@ -26,7 +27,7 @@ public interface IFocusSessionService extends IService<FocusSession>
 
     /**
      * 查询专注记录列表
-     * 
+     *
      * @param focusSession 专注记录
      * @return 专注记录集合
      */
@@ -34,7 +35,7 @@ public interface IFocusSessionService extends IService<FocusSession>
 
     /**
      * 新增专注记录
-     * 
+     *
      * @param focusSession 专注记录
      * @return 结果
      */
@@ -42,7 +43,7 @@ public interface IFocusSessionService extends IService<FocusSession>
 
     /**
      * 修改专注记录
-     * 
+     *
      * @param focusSession 专注记录
      * @return 结果
      */
@@ -50,7 +51,7 @@ public interface IFocusSessionService extends IService<FocusSession>
 
     /**
      * 批量删除专注记录
-     * 
+     *
      * @param ids 需要删除的专注记录主键集合
      * @return 结果
      */
@@ -58,7 +59,7 @@ public interface IFocusSessionService extends IService<FocusSession>
 
     /**
      * 删除专注记录信息
-     * 
+     *
      * @param id 专注记录主键
      * @return 结果
      */
@@ -89,4 +90,10 @@ public interface IFocusSessionService extends IService<FocusSession>
      * @return 结果
      */
     public String importFocusSessionData(List<FocusSession> focusSessionList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 统计
+     * @return
+     */
+    StatisticsVo statistics();
 }

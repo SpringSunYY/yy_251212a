@@ -39,6 +39,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectFocusSessionVo"/>
         where id = #{id}
     </select>
+    <select id="statistics" resultType="com.lz.manage.model.statistics.po.StatisticsPo">
+        select sum(duration) as value,
+           DATE_FORMAT(start_time, '%Y-%m-%d') as name
+        from tb_focus_session
+        where user_id = #{userId}
+        group by name
+        order by name
+    </select>
 
     <insert id="insertFocusSession" parameterType="FocusSession" useGeneratedKeys="true" keyProperty="id">
         insert into tb_focus_session

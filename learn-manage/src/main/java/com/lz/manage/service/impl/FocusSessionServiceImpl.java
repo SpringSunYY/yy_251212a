@@ -13,6 +13,8 @@ import com.lz.common.utils.spring.SpringUtils;
 import com.lz.manage.mapper.FocusSessionMapper;
 import com.lz.manage.model.domain.FocusSession;
 import com.lz.manage.model.dto.focusSession.FocusSessionQuery;
+import com.lz.manage.model.statistics.po.StatisticsPo;
+import com.lz.manage.model.statistics.vo.StatisticsVo;
 import com.lz.manage.model.vo.focusSession.FocusSessionVo;
 import com.lz.manage.service.IFocusSessionService;
 import com.lz.system.service.ISysUserService;
@@ -74,7 +76,7 @@ public class FocusSessionServiceImpl extends ServiceImpl<FocusSessionMapper, Foc
     public List<FocusSession> selectFocusSessionList(FocusSession focusSession) {
         List<FocusSession> focusSessions = focusSessionMapper.selectFocusSessionList(focusSession);
         for (FocusSession info : focusSessions) {
-             SysUser sysUser = sysUserService.selectUserById(info.getUserId());
+            SysUser sysUser = sysUserService.selectUserById(info.getUserId());
             if (StringUtils.isNotNull(sysUser)) {
                 info.setUserName(sysUser.getUserName());
             }
@@ -234,6 +236,19 @@ public class FocusSessionServiceImpl extends ServiceImpl<FocusSessionMapper, Foc
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
         }
         return successMsg.toString();
+    }
+
+    @Override
+    public StatisticsVo statistics() {
+        //根据每天统计出专注记录
+        List<StatisticsPo> statistics = focusSessionMapper.statistics(SecurityUtils.getUserId());
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<Long> values = new ArrayList<>();
+        for (StatisticsPo statisticsPo : statistics) {
+            names.add(statisticsPo.getName());
+            values.add(statisticsPo.getValue());
+        }
+        return new StatisticsVo(names, values);
     }
 
 }

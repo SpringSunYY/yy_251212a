@@ -9,6 +9,14 @@ export function listFocusSession(query) {
   })
 }
 
+//专注记录统计
+export function statisticsFocusSession() {
+  return request({
+    url: '/manage/focusSession/statistics',
+    method: 'get'
+  })
+}
+
 // 查询专注记录详细
 export function getFocusSession(id) {
   return request({

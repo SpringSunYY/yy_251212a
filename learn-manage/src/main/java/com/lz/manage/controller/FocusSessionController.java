@@ -57,6 +57,15 @@ public class FocusSessionController extends BaseController
     }
 
     /**
+     * 统计
+     */
+    @PreAuthorize("@ss.hasPermi('manage:focusSession:list')")
+    @GetMapping("/statistics")
+    public AjaxResult statistics(){
+        return success(focusSessionService.statistics());
+    }
+
+    /**
      * 导出专注记录列表
      */
     @PreAuthorize("@ss.hasPermi('manage:focusSession:export')")

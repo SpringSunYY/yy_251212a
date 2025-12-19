@@ -16,7 +16,8 @@
       <el-col :span="12" class="chart-wrapper">
         <div class="chart-inner">
           <div class="chart-body">
-            <BarAutoCarouselCharts/>
+            <BarAutoCarouselCharts :chart-name="focusSessionName"
+                                   :chart-data="focusSessionData"/>
           </div>
           <div class="chart-footer">
             <el-button
@@ -238,12 +239,15 @@ import {listTask} from "@/api/manage/task";
 import {listNotification} from "@/api/manage/notification";
 import BarAutoCarouselCharts from "@/components/BarAutoCarouselCharts/index.vue";
 import LineSimpleCharts from "@/components/LineSimpleCharts/index.vue";
+import {statisticsFocusSession} from "@/api/manage/focusSession";
 
 export default {
   name: "Index",
   components: {LineSimpleCharts, BarAutoCarouselCharts},
   data() {
     return {
+      focusSessionData: {},
+      focusSessionName: "专注记录统计（单位：小时）",
       username: "",
       userId: "",
       now: new Date(),
@@ -306,6 +310,7 @@ export default {
     this.startTimer();
     this.loadTasks();
     this.loadNotifications();
+    this.getFocusSessionData();
   },
   beforeDestroy() {
     if (this.timer) {
@@ -314,6 +319,27 @@ export default {
     }
   },
   methods: {
+    getFocusSessionData() {
+      statisticsFocusSession().then(res => {
+        if (!res.data || !res.data.names || !res.data.values) {
+          return;
+        }
+        var names = []
+        var values = []
+        res.data.names.forEach((name, index) => {
+          names.push(name)
+          var value = res.data.values[index]
+          // 将时间转换为小时
+          value = value / 3600
+          value = value.toFixed(3)
+          values.push(value)
+        })
+        this.focusSessionData = {
+          names: names,
+          values: values
+        };
+      })
+    },
     /** 打开专注模式对话框 */
     openFocusDialog() {
       this.focusForm.focusTitle = "";

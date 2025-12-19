@@ -1,11 +1,11 @@
 package com.lz.manage.model.dto.achievement;
 
-import java.io.Serializable;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.lz.manage.model.domain.Achievement;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
-import com.lz.manage.model.domain.Achievement;
+
+import java.io.Serializable;
+
 /**
  * 成就定义Vo对象 tb_achievement
  *
@@ -13,17 +13,18 @@ import com.lz.manage.model.domain.Achievement;
  * @date 2025-12-17
  */
 @Data
-public class AchievementInsert implements Serializable
-{
+public class AchievementInsert implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** 用户编号 */
-    private Long userId;
 
-    /** 成就名称 */
+    /**
+     * 成就名称
+     */
     private String title;
 
-    /** 描述 */
+    /**
+     * 描述
+     */
     private String description;
 
     /**

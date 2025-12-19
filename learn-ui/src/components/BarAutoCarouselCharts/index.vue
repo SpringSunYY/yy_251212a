@@ -152,7 +152,7 @@ export default {
             if (!projectData) return '';
             const currentIndex = names.indexOf(name);
             const diffInfo = diffData[currentIndex];
-            const diffText = diffInfo === '-' ? `上一期：-` : `上一期：${diffInfo.isIncrease ? '↑' : '↓'} ${Math.abs(diffInfo.value)}个 (${diffInfo.percent})`;
+            const diffText = diffInfo === '-' ? `上一期：-` : `上一期：${diffInfo.isIncrease ? '↑' : '↓'} ${Math.abs(diffInfo.value).toFixed(3)} (${diffInfo.percent})`;
 
             return `
               <div style="font-size: 14px;color: #FFFFFF;margin-bottom:12px;">${name}</div>

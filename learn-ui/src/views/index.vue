@@ -36,7 +36,7 @@
           <div class="chart-body">
             <LineSimpleCharts
               :chart-data="focusInterruptData"
-              :chart-name="focusInterruptName"/>
+              :chartTitle="focusInterruptName"/>
           </div>
           <div class="chart-footer">
             <el-button

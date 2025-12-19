@@ -128,13 +128,13 @@ public class TeamCheckinServiceImpl extends ServiceImpl<TeamCheckinMapper, TeamC
      */
     @Override
     public int updateTeamCheckin(TeamCheckin teamCheckin) {
-        checkTeamPre(teamCheckin.getTeamId());
+        checkTeamPre(teamCheckin.getId());
         teamCheckin.setUpdateTime(DateUtils.getNowDate());
         return teamCheckinMapper.updateTeamCheckin(teamCheckin);
     }
 
-    private void checkTeamPre(Long teamId) {
-        Team team = teamMapper.selectTeamById(teamId);
+    private void checkTeamPre(Long id) {
+        TeamCheckin team = teamCheckinMapper.selectTeamCheckinById(id);
         if (StringUtils.isNull(team)) {
             throw new ServiceException("该队伍不存在");
         }

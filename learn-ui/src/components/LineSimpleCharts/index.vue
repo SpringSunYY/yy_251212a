@@ -137,8 +137,7 @@ export default {
           formatter: function (params) {
             let res = params[0].name + '<br/>'
             params.forEach(function (item) {
-              // 在数值后面加上 '%'
-              res += item.marker + item.seriesName + ': ' + item.value + '%' + '<br/>'
+              res += item.marker + item.seriesName + ': ' + item.value + '' + '<br/>'
             })
             return res
           }

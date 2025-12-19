@@ -113,7 +113,18 @@ public class TeamServiceImpl extends ServiceImpl<TeamMapper, Team> implements IT
      */
     @Override
     public int updateTeam(Team team) {
+        checkPre( team.getId());
         return teamMapper.updateTeam(team);
+    }
+
+    private void checkPre(Long id) {
+        Team team = this.selectTeamById(id);
+        if (StringUtils.isNull(team)) {
+            throw new ServiceException("该组队不存在");
+        }
+        if (!SecurityUtils.hasPermi("manage:team:all")&&!team.getUserId().equals(SecurityUtils.getUserId())) {
+            throw new ServiceException("无权限修改");
+        }
     }
 
     /**

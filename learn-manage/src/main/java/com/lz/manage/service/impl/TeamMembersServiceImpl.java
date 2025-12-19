@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.lz.common.core.domain.entity.SysUser;
 import com.lz.common.exception.ServiceException;
 import com.lz.common.utils.DateUtils;
+import com.lz.common.utils.SecurityUtils;
 import com.lz.common.utils.StringUtils;
 import com.lz.common.utils.bean.BeanValidators;
 import com.lz.common.utils.spring.SpringUtils;
@@ -119,7 +120,18 @@ public class TeamMembersServiceImpl extends ServiceImpl<TeamMembersMapper, TeamM
      */
     @Override
     public int updateTeamMembers(TeamMembers teamMembers) {
+        checkPre(teamMembers.getId());
         return teamMembersMapper.updateTeamMembers(teamMembers);
+    }
+
+    private void checkPre(Long id) {
+        TeamMembers teamMembers = this.selectTeamMembersById(id);
+        if (StringUtils.isNull(teamMembers)) {
+            throw new ServiceException("该队员不存在");
+        }
+        if (!SecurityUtils.hasPermi("manage:team:all")&&!SecurityUtils.getUserId().equals(teamMembers.getUserId())){
+            throw new ServiceException("您没有权限修改该数据");
+        }
     }
 
     /**
@@ -130,6 +142,9 @@ public class TeamMembersServiceImpl extends ServiceImpl<TeamMembersMapper, TeamM
      */
     @Override
     public int deleteTeamMembersByIds(Long[] ids) {
+        for (Long id : ids) {
+            checkPre(id);
+        }
         return teamMembersMapper.deleteTeamMembersByIds(ids);
     }
 

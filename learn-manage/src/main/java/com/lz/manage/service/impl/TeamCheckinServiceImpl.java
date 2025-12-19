@@ -128,8 +128,19 @@ public class TeamCheckinServiceImpl extends ServiceImpl<TeamCheckinMapper, TeamC
      */
     @Override
     public int updateTeamCheckin(TeamCheckin teamCheckin) {
+        checkTeamPre(teamCheckin.getTeamId());
         teamCheckin.setUpdateTime(DateUtils.getNowDate());
         return teamCheckinMapper.updateTeamCheckin(teamCheckin);
+    }
+
+    private void checkTeamPre(Long teamId) {
+        Team team = teamMapper.selectTeamById(teamId);
+        if (StringUtils.isNull(team)) {
+            throw new ServiceException("该队伍不存在");
+        }
+        if (!SecurityUtils.hasPermi("manage:team:all") && !SecurityUtils.getUserId().equals(team.getUserId())) {
+            throw new ServiceException("您没有权限修改该数据");
+        }
     }
 
     /**
@@ -140,6 +151,9 @@ public class TeamCheckinServiceImpl extends ServiceImpl<TeamCheckinMapper, TeamC
      */
     @Override
     public int deleteTeamCheckinByIds(Long[] ids) {
+        for (Long id : ids) {
+            checkTeamPre(id);
+        }
         return teamCheckinMapper.deleteTeamCheckinByIds(ids);
     }
 

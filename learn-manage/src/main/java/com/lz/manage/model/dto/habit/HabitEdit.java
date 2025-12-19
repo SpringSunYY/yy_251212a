@@ -1,11 +1,11 @@
 package com.lz.manage.model.dto.habit;
 
-import java.io.Serializable;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.lz.manage.model.domain.Habit;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
-import com.lz.manage.model.domain.Habit;
+
+import java.io.Serializable;
+
 /**
  * 习惯Vo对象 tb_habit
  *
@@ -13,27 +13,33 @@ import com.lz.manage.model.domain.Habit;
  * @date 2025-12-17
  */
 @Data
-public class HabitEdit implements Serializable
-{
+public class HabitEdit implements Serializable {
     private static final long serialVersionUID = 1L;
     private Long id;
-    /** 用户编号 */
+    /**
+     * 用户编号
+     */
     private Long userId;
 
-    /** 习惯名称 */
+    /**
+     * 习惯名称
+     */
     private String name;
 
-    /** 次数 */
-    private String frequency;
+    /**
+     * 次数
+     */
+    private Long frequency;
 
-    /** 提醒时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date reminderTime;
 
-    /** 描述 */
+    /**
+     * 描述
+     */
     private String content;
 
-    /** 状态（0进行中 1完成） */
+    /**
+     * 状态（0进行中 1完成）
+     */
     private Long status;
 
     /**

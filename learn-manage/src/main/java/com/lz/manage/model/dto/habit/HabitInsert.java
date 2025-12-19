@@ -24,11 +24,8 @@ public class HabitInsert implements Serializable
     private String name;
 
     /** 次数 */
-    private String frequency;
+    private Long frequency;
 
-    /** 提醒时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date reminderTime;
 
     /** 描述 */
     private String content;

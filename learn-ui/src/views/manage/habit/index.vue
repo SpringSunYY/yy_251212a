@@ -114,26 +114,21 @@
     <el-table v-loading="loading" :data="habitList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="习惯编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userId" />
+        <el-table-column label="用户" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userName" />
         <el-table-column label="习惯名称" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="name" />
         <el-table-column label="次数" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible" prop="frequency" />
-        <el-table-column label="提醒时间" align="center" v-if="columns[4].visible" prop="reminderTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.reminderTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-        <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[5].visible" prop="content" />
-        <el-table-column label="状态" align="center" v-if="columns[6].visible" prop="status">
+        <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible" prop="content" />
+        <el-table-column label="状态" align="center" v-if="columns[5].visible" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.learn_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-        <el-table-column label="创建时间" align="center" v-if="columns[7].visible" prop="createTime" width="180">
+        <el-table-column label="创建时间" align="center" v-if="columns[6].visible" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="更新时间" align="center" v-if="columns[8].visible" prop="updateTime" width="180">
+        <el-table-column label="更新时间" align="center" v-if="columns[7].visible" prop="updateTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
         </template>
@@ -169,22 +164,8 @@
     <!-- 添加或修改习惯对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="习惯名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入习惯名称" />
-        </el-form-item>
-        <el-form-item label="次数" prop="frequency">
-          <el-input v-model="form.frequency" placeholder="请输入次数" />
-        </el-form-item>
-        <el-form-item label="提醒时间" prop="reminderTime">
-          <el-date-picker clearable
-            v-model="form.reminderTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择提醒时间">
-          </el-date-picker>
         </el-form-item>
         <el-form-item label="描述">
           <editor v-model="form.content" :min-height="192"/>
@@ -194,7 +175,7 @@
             <el-radio
               v-for="dict in dict.type.learn_status"
               :key="dict.value"
-              :label="parseInt(dict.value)"
+              :label="dict.value"
             >{{dict.label}}</el-radio>
           </el-radio-group>
         </el-form-item>
@@ -241,11 +222,10 @@ export default {
           { key: 1, label: '用户编号', visible: true },
           { key: 2, label: '习惯名称', visible: true },
           { key: 3, label: '次数', visible: true },
-          { key: 4, label: '提醒时间', visible: true },
-          { key: 5, label: '描述', visible: true },
-          { key: 6, label: '状态', visible: true },
-          { key: 7, label: '创建时间', visible: true },
-          { key: 8, label: '更新时间', visible: true },
+          { key: 4, label: '描述', visible: true },
+          { key: 5, label: '状态', visible: true },
+          { key: 6, label: '创建时间', visible: true },
+          { key: 7, label: '更新时间', visible: true },
         ],
       // 遮罩层
       loading: true,
@@ -357,7 +337,6 @@ export default {
         userId: null,
         name: null,
         frequency: null,
-        reminderTime: null,
         content: null,
         status: null,
         createTime: null,

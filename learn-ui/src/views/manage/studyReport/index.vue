@@ -104,7 +104,7 @@
     <el-table v-loading="loading" :data="studyReportList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="报告编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userId" />
+        <el-table-column label="用户" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="userName" />
         <el-table-column label="报告类型" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="reportType" />
         <el-table-column label="报告内容" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible" prop="content" />
         <el-table-column label="评价" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible" prop="evaluate" />
@@ -149,14 +149,11 @@
     <!-- 添加或修改学习报告对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="报告类型" prop="reportType">
           <el-input v-model="form.reportType" placeholder="请输入报告类型" />
         </el-form-item>
         <el-form-item label="报告内容">
-          <editor v-model="form.content" :min-height="192"/>
+          <el-input type="textarea" v-model="form.content" :min-height="192"/>
         </el-form-item>
         <el-form-item label="评价" prop="evaluate">
           <el-input v-model="form.evaluate" type="textarea" placeholder="请输入内容" />

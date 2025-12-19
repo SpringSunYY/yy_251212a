@@ -3,7 +3,7 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lz.manage.mapper.StudyReportMapper">
-    
+
     <resultMap type="StudyReport" id="StudyReportResult">
         <result property="id"    column="id"    />
         <result property="userId"    column="user_id"    />
@@ -20,14 +20,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectStudyReportList" parameterType="StudyReport" resultMap="StudyReportResult">
         <include refid="selectStudyReportVo"/>
-        <where>  
-            <if test="id != null "> and id = #{id}</if>
-            <if test="reportType != null  and reportType != ''"> and report_type like concat('%', #{reportType}, '%')</if>
-            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''"> and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}</if>
-            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''"> and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}</if>
+        <where>
+            <if test="id != null ">and id = #{id}</if>
+            <if test="reportType != null  and reportType != ''">and report_type like concat('%', #{reportType}, '%')
+            </if>
+            <if test="params.beginCreateTime != null and params.beginCreateTime != '' and params.endCreateTime != null and params.endCreateTime != ''">
+                and DATE_FORMAT(create_time, '%Y-%m-%d') between #{params.beginCreateTime} and #{params.endCreateTime}
+            </if>
+            <if test="params.beginUpdateTime != null and params.beginUpdateTime != '' and params.endUpdateTime != null and params.endUpdateTime != ''">
+                and DATE_FORMAT(update_time, '%Y-%m-%d') between #{params.beginUpdateTime} and #{params.endUpdateTime}
+            </if>
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
         </where>
+        order by create_time desc
     </select>
-    
+
     <select id="selectStudyReportById" parameterType="Long" resultMap="StudyReportResult">
         <include refid="selectStudyReportVo"/>
         where id = #{id}
@@ -71,7 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteStudyReportByIds" parameterType="String">
-        delete from tb_study_report where id in 
+        delete from tb_study_report where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>

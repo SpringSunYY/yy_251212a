@@ -124,7 +124,7 @@
       <el-table-column label="习惯名称" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
                        prop="name">
         <template slot-scope="scope">
-          <router-link :to="'/learnManage/habitCheckin?habitId=' + scope.row.id" class="link-type">
+          <router-link :to="{ name: 'HabitCheckin', query: { habitId: scope.row.id } }" class="link-type">
             <span>{{ scope.row.name }}</span>
           </router-link>
         </template>

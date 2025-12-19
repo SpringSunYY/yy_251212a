@@ -13,7 +13,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectNotificationVo">
-        select id, user_id, content, read_flag, create_time from tb_notification
+        select id, user_id, content, read_flag, create_time
+        from tb_notification
     </sql>
 
     <select id="selectNotificationList" parameterType="Notification" resultMap="NotificationResult">
@@ -27,6 +28,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 数据范围过滤 -->
             ${params.dataScope}
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectNotificationById" parameterType="Long" resultMap="NotificationResult">

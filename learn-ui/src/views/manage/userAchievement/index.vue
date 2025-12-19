@@ -261,6 +261,14 @@ export default {
       }
     };
   },
+  watch: {
+    // 监听路由
+    $route(to, from) {
+      this.achievementId = to.query.achievementId;
+      this.queryParams.achievementId = this.achievementId;
+      this.getList();
+    }
+  },
   created() {
     //从路由获取参数
     this.achievementId = this.$route.query.achievementId;

@@ -307,6 +307,14 @@ export default {
       }
     };
   },
+  watch: {
+    // 监听路由
+    $route(to, from) {
+      this.habitId = to.query.habitId;
+      this.queryParams.habitId = this.habitId;
+      this.getList();
+    }
+  },
   created() {
     //从路由里面拿到habitId
     this.habitId = this.$route.query.habitId;

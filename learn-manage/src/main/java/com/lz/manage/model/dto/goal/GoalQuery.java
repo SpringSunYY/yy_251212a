@@ -29,7 +29,7 @@ public class GoalQuery implements Serializable
     private String title;
 
     /** 状态（0进行中 1完成） */
-    private Long status;
+    private String status;
 
     /** 创建时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")

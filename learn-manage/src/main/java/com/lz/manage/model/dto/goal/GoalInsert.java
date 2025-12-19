@@ -35,7 +35,7 @@ public class GoalInsert implements Serializable
     private String content;
 
     /** 状态（0进行中 1完成） */
-    private Long status;
+    private String status;
 
     /**
      * 对象转封装类

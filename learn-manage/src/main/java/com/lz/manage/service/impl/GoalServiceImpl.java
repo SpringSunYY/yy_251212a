@@ -144,7 +144,7 @@ public class GoalServiceImpl extends ServiceImpl<GoalMapper, Goal> implements IG
         String title = goalQuery.getTitle();
         queryWrapper.like(StringUtils.isNotEmpty(title), "title", title);
 
-        Long status = goalQuery.getStatus();
+        String status = goalQuery.getStatus();
         queryWrapper.eq(StringUtils.isNotNull(status), "status", status);
 
         Date createTime = goalQuery.getCreateTime();

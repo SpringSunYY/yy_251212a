@@ -63,7 +63,7 @@ public class Habit implements Serializable {
      * 状态（0进行中 1完成）
      */
     @Excel(name = "状态", readConverterExp = "0=进行中,1=完成", dictType = "learn_status")
-    private Long status;
+    private String status;
 
     /**
      * 创建时间

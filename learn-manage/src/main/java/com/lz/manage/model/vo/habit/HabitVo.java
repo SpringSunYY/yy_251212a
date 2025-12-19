@@ -51,7 +51,7 @@ public class HabitVo implements Serializable {
     /**
      * 状态（0进行中 1完成）
      */
-    private Long status;
+    private String status;
 
     /**
      * 创建时间

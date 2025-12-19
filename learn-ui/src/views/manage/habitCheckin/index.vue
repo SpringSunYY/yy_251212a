@@ -9,14 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="习惯编号" prop="habitId">
-        <el-input
-          v-model="queryParams.habitId"
-          placeholder="请输入习惯编号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="标题" prop="title">
         <el-input
           v-model="queryParams.title"
@@ -62,7 +54,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['manage:habitCheckin:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -73,7 +66,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['manage:habitCheckin:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -84,7 +78,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['manage:habitCheckin:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -94,7 +89,8 @@
           size="mini"
           @click="handleImport"
           v-hasPermi="['manage:habitCheckin:import']"
-        >导入</el-button>
+        >导入
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -104,29 +100,34 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['manage:habitCheckin:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="habitCheckinList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="打卡编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="习惯编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="habitId" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="userId" />
-        <el-table-column label="标题" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible" prop="title" />
-        <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible" prop="content" />
-        <el-table-column label="打卡日期" align="center" v-if="columns[5].visible" prop="checkinDate" width="180">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="打卡编号" align="center" v-if="columns[0].visible" prop="id"/>
+      <el-table-column label="习惯" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
+                       prop="habitName"/>
+      <el-table-column label="用户" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
+                       prop="userName"/>
+      <el-table-column label="标题" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible"
+                       prop="title"/>
+      <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible"
+                       prop="content"/>
+      <el-table-column label="打卡日期" align="center" v-if="columns[5].visible" prop="checkinDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.checkinDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="创建时间" align="center" v-if="columns[6].visible" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" v-if="columns[6].visible" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -134,14 +135,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['manage:habitCheckin:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['manage:habitCheckin:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -157,24 +160,18 @@
     <!-- 添加或修改习惯打卡对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="习惯编号" prop="habitId">
-          <el-input v-model="form.habitId" placeholder="请输入习惯编号" />
-        </el-form-item>
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="标题" prop="title">
-          <el-input v-model="form.title" placeholder="请输入标题" />
+          <el-input v-model="form.title" placeholder="请输入标题"/>
         </el-form-item>
         <el-form-item label="描述">
-          <editor v-model="form.content" :min-height="192"/>
+          <el-input type="textarea" v-model="form.content" :min-height="192"/>
         </el-form-item>
         <el-form-item label="打卡日期" prop="checkinDate">
           <el-date-picker clearable
-            v-model="form.checkinDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择打卡日期">
+                          v-model="form.checkinDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择打卡日期">
           </el-date-picker>
         </el-form-item>
       </el-form>
@@ -186,15 +183,20 @@
 
     <!-- 习惯打卡导入对话框 -->
     <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers" :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+                 :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+                 :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
         <i class="el-icon-upload"></i>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div class="el-upload__tip text-center" slot="tip">
           <div class="el-upload__tip" slot="tip">
-            <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的习惯打卡数据
+            <el-checkbox v-model="upload.updateSupport"/>
+            是否更新已经存在的习惯打卡数据
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
+          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+                   @click="importTemplate">下载模板
+          </el-link>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -206,23 +208,32 @@
 </template>
 
 <script>
-import { listHabitCheckin, getHabitCheckin, delHabitCheckin, addHabitCheckin, updateHabitCheckin, importHabitCheckin, importTemplateHabitCheckin } from "@/api/manage/habitCheckin";
-import { getToken } from "@/utils/auth";
+import {
+  listHabitCheckin,
+  getHabitCheckin,
+  delHabitCheckin,
+  addHabitCheckin,
+  updateHabitCheckin,
+  importHabitCheckin,
+  importTemplateHabitCheckin
+} from "@/api/manage/habitCheckin";
+import {getToken} from "@/utils/auth";
 
 export default {
   name: "HabitCheckin",
   data() {
     return {
+      habitId: null,
       //表格展示列
       columns: [
-        { key: 0, label: '打卡编号', visible: true },
-          { key: 1, label: '习惯编号', visible: true },
-          { key: 2, label: '用户编号', visible: true },
-          { key: 3, label: '标题', visible: true },
-          { key: 4, label: '描述', visible: true },
-          { key: 5, label: '打卡日期', visible: true },
-          { key: 6, label: '创建时间', visible: true },
-        ],
+        {key: 0, label: '打卡编号', visible: true},
+        {key: 1, label: '习惯编号', visible: true},
+        {key: 2, label: '用户编号', visible: true},
+        {key: 3, label: '标题', visible: true},
+        {key: 4, label: '描述', visible: true},
+        {key: 5, label: '打卡日期', visible: true},
+        {key: 6, label: '创建时间', visible: true},
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -270,7 +281,7 @@ export default {
         // 是否更新已经存在的习惯打卡数据
         updateSupport: 0,
         // 设置上传的请求头部
-        headers: { Authorization: "Bearer " + getToken() },
+        headers: {Authorization: "Bearer " + getToken()},
         // 上传的地址
         url: process.env.VUE_APP_BASE_API + "/manage/habitCheckin/importData",
         // 下载模板的地址
@@ -279,24 +290,27 @@ export default {
       // 表单校验
       rules: {
         habitId: [
-          { required: true, message: "习惯编号不能为空", trigger: "blur" }
+          {required: true, message: "习惯编号不能为空", trigger: "blur"}
         ],
         userId: [
-          { required: true, message: "用户编号不能为空", trigger: "blur" }
+          {required: true, message: "用户编号不能为空", trigger: "blur"}
         ],
         title: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
+          {required: true, message: "标题不能为空", trigger: "blur"}
         ],
         checkinDate: [
-          { required: true, message: "打卡日期不能为空", trigger: "blur" }
+          {required: true, message: "打卡日期不能为空", trigger: "blur"}
         ],
         createTime: [
-          { required: true, message: "创建时间不能为空", trigger: "blur" }
+          {required: true, message: "创建时间不能为空", trigger: "blur"}
         ]
       }
     };
   },
   created() {
+    //从路由里面拿到habitId
+    this.habitId = this.$route.query.habitId;
+    this.queryParams.habitId = this.habitId;
     this.getList();
   },
   methods: {
@@ -327,7 +341,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        habitId: null,
+        habitId: this.habitId,
         userId: null,
         title: null,
         content: null,
@@ -351,7 +365,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -393,12 +407,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除习惯打卡编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除习惯打卡编号为"' + ids + '"的数据项？').then(function () {
         return delHabitCheckin(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -413,8 +428,7 @@ export default {
     },
     /** 下载模板操作 */
     importTemplate() {
-      this.download(this.upload.templateUrl, {
-      }, `habitCheckin_template_${new Date().getTime()}.xlsx`)
+      this.download(this.upload.templateUrl, {}, `habitCheckin_template_${new Date().getTime()}.xlsx`)
     },
     // 文件上传中处理
     handleFileUploadProgress(event, file, fileList) {
@@ -425,7 +439,7 @@ export default {
       this.upload.open = false;
       this.upload.isUploading = false;
       this.$refs.upload.clearFiles();
-      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {dangerouslyUseHTMLString: true});
       this.getList();
     },
     // 提交上传文件

@@ -92,7 +92,6 @@ public class TeamServiceImpl extends ServiceImpl<TeamMapper, Team> implements IT
      * @param team 组队
      * @return 结果
      */
-    @Transactional
     @Override
     public int insertTeam(Team team) {
         team.setUserId(SecurityUtils.getUserId());

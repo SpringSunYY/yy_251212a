@@ -28,17 +28,6 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="更新时间">
-        <el-date-picker
-          v-model="daterangeUpdateTime"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -54,7 +43,8 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['manage:teamCheckin:add']"
-        >新增</el-button>
+        >新增
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -65,7 +55,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['manage:teamCheckin:edit']"
-        >修改</el-button>
+        >修改
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -76,7 +67,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['manage:teamCheckin:remove']"
-        >删除</el-button>
+        >删除
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,7 +78,8 @@
           size="mini"
           @click="handleImport"
           v-hasPermi="['manage:teamCheckin:import']"
-        >导入</el-button>
+        >导入
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -96,34 +89,39 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['manage:teamCheckin:export']"
-        >导出</el-button>
+        >导出
+        </el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="teamCheckinList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="打卡编号" align="center" v-if="columns[0].visible" prop="id" />
-        <el-table-column label="队伍编号" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible" prop="teamId" />
-        <el-table-column label="用户编号" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible" prop="userId" />
-        <el-table-column label="标题" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible" prop="title" />
-        <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible" prop="content" />
-        <el-table-column label="打卡日期" align="center" v-if="columns[5].visible" prop="checkinDate" width="180">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="打卡编号" align="center" v-if="columns[0].visible" prop="id"/>
+      <el-table-column label="队伍" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
+                       prop="teamName"/>
+      <el-table-column label="用户" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
+                       prop="userName"/>
+      <el-table-column label="标题" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible"
+                       prop="title"/>
+      <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[4].visible"
+                       prop="content"/>
+      <el-table-column label="打卡日期" align="center" v-if="columns[5].visible" prop="checkinDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.checkinDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="创建时间" align="center" v-if="columns[6].visible" prop="createTime" width="180">
+      <el-table-column label="创建时间" align="center" v-if="columns[6].visible" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="更新时间" align="center" v-if="columns[7].visible" prop="updateTime" width="180">
+      <el-table-column label="更新时间" align="center" v-if="columns[7].visible" prop="updateTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.updateTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -131,14 +129,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['manage:teamCheckin:edit']"
-          >修改</el-button>
+          >修改
+          </el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['manage:teamCheckin:remove']"
-          >删除</el-button>
+          >删除
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -154,24 +154,18 @@
     <!-- 添加或修改组队打卡对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="队伍编号" prop="teamId">
-          <el-input v-model="form.teamId" placeholder="请输入队伍编号" />
-        </el-form-item>
-        <el-form-item label="用户编号" prop="userId">
-          <el-input v-model="form.userId" placeholder="请输入用户编号" />
-        </el-form-item>
         <el-form-item label="标题" prop="title">
-          <el-input v-model="form.title" placeholder="请输入标题" />
+          <el-input v-model="form.title" placeholder="请输入标题"/>
         </el-form-item>
         <el-form-item label="描述">
-          <editor v-model="form.content" :min-height="192"/>
+          <el-input type="textarea" v-model="form.content" :min-height="192"/>
         </el-form-item>
         <el-form-item label="打卡日期" prop="checkinDate">
           <el-date-picker clearable
-            v-model="form.checkinDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择打卡日期">
+                          v-model="form.checkinDate"
+                          type="date"
+                          value-format="yyyy-MM-dd"
+                          placeholder="请选择打卡日期">
           </el-date-picker>
         </el-form-item>
       </el-form>
@@ -183,15 +177,20 @@
 
     <!-- 组队打卡导入对话框 -->
     <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers" :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+                 :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+                 :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
         <i class="el-icon-upload"></i>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <div class="el-upload__tip text-center" slot="tip">
           <div class="el-upload__tip" slot="tip">
-            <el-checkbox v-model="upload.updateSupport" />是否更新已经存在的组队打卡数据
+            <el-checkbox v-model="upload.updateSupport"/>
+            是否更新已经存在的组队打卡数据
           </div>
           <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
+          <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+                   @click="importTemplate">下载模板
+          </el-link>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -203,24 +202,33 @@
 </template>
 
 <script>
-import { listTeamCheckin, getTeamCheckin, delTeamCheckin, addTeamCheckin, updateTeamCheckin, importTeamCheckin, importTemplateTeamCheckin } from "@/api/manage/teamCheckin";
-import { getToken } from "@/utils/auth";
+import {
+  listTeamCheckin,
+  getTeamCheckin,
+  delTeamCheckin,
+  addTeamCheckin,
+  updateTeamCheckin,
+  importTeamCheckin,
+  importTemplateTeamCheckin
+} from "@/api/manage/teamCheckin";
+import {getToken} from "@/utils/auth";
 
 export default {
   name: "TeamCheckin",
   data() {
     return {
+      teamId: null,
       //表格展示列
       columns: [
-        { key: 0, label: '打卡编号', visible: true },
-          { key: 1, label: '队伍编号', visible: true },
-          { key: 2, label: '用户编号', visible: true },
-          { key: 3, label: '标题', visible: true },
-          { key: 4, label: '描述', visible: true },
-          { key: 5, label: '打卡日期', visible: true },
-          { key: 6, label: '创建时间', visible: true },
-          { key: 7, label: '更新时间', visible: true },
-        ],
+        {key: 0, label: '打卡编号', visible: true},
+        {key: 1, label: '队伍编号', visible: true},
+        {key: 2, label: '用户编号', visible: true},
+        {key: 3, label: '标题', visible: true},
+        {key: 4, label: '描述', visible: true},
+        {key: 5, label: '打卡日期', visible: true},
+        {key: 6, label: '创建时间', visible: true},
+        {key: 7, label: '更新时间', visible: true},
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -267,7 +275,7 @@ export default {
         // 是否更新已经存在的组队打卡数据
         updateSupport: 0,
         // 设置上传的请求头部
-        headers: { Authorization: "Bearer " + getToken() },
+        headers: {Authorization: "Bearer " + getToken()},
         // 上传的地址
         url: process.env.VUE_APP_BASE_API + "/manage/teamCheckin/importData",
         // 下载模板的地址
@@ -276,28 +284,38 @@ export default {
       // 表单校验
       rules: {
         teamId: [
-          { required: true, message: "队伍编号不能为空", trigger: "blur" }
+          {required: true, message: "队伍编号不能为空", trigger: "blur"}
         ],
         userId: [
-          { required: true, message: "用户编号不能为空", trigger: "blur" }
+          {required: true, message: "用户编号不能为空", trigger: "blur"}
         ],
         title: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
+          {required: true, message: "标题不能为空", trigger: "blur"}
         ],
         checkinDate: [
-          { required: true, message: "打卡日期不能为空", trigger: "blur" }
+          {required: true, message: "打卡日期不能为空", trigger: "blur"}
         ],
         createTime: [
-          { required: true, message: "创建时间不能为空", trigger: "blur" }
+          {required: true, message: "创建时间不能为空", trigger: "blur"}
         ],
         updateTime: [
-          { required: true, message: "更新时间不能为空", trigger: "blur" }
+          {required: true, message: "更新时间不能为空", trigger: "blur"}
         ]
       }
     };
   },
   created() {
+    this.teamId = this.$route.query.teamId;
+    this.queryParams.teamId = this.teamId;
     this.getList();
+  },
+  watch: {
+    // 监听路由
+    $route(to, from) {
+      this.teamId = to.query.teamId;
+      this.queryParams.teamId = this.teamId;
+      this.getList();
+    }
   },
   methods: {
     /** 查询组队打卡列表 */
@@ -327,7 +345,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        teamId: null,
+        teamId: this.teamId,
         userId: null,
         title: null,
         content: null,
@@ -347,12 +365,13 @@ export default {
       this.daterangeCreateTime = [];
       this.daterangeUpdateTime = [];
       this.resetForm("queryForm");
+      this.queryParams.teamId = this.teamId
       this.handleQuery();
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
@@ -394,12 +413,13 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除组队打卡编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除组队打卡编号为"' + ids + '"的数据项？').then(function () {
         return delTeamCheckin(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => {
+      });
     },
     /** 导出按钮操作 */
     handleExport() {
@@ -414,8 +434,7 @@ export default {
     },
     /** 下载模板操作 */
     importTemplate() {
-      this.download(this.upload.templateUrl, {
-      }, `teamCheckin_template_${new Date().getTime()}.xlsx`)
+      this.download(this.upload.templateUrl, {}, `teamCheckin_template_${new Date().getTime()}.xlsx`)
     },
     // 文件上传中处理
     handleFileUploadProgress(event, file, fileList) {
@@ -426,7 +445,7 @@ export default {
       this.upload.open = false;
       this.upload.isUploading = false;
       this.$refs.upload.clearFiles();
-      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+      this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {dangerouslyUseHTMLString: true});
       this.getList();
     },
     // 提交上传文件

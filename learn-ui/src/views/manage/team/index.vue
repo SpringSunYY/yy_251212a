@@ -101,13 +101,19 @@
       <el-table-column label="队伍名称" :show-overflow-tooltip="true" align="center" v-if="columns[1].visible"
                        prop="name">
         <template slot-scope="scope">
-          <router-link :to="{ name: 'TeamMembers', query: { teamId: scope.row.id } }" class="link-type">
+          <router-link :to="{ name: 'TeamCheckin', query: { teamId: scope.row.id } }" class="link-type">
             <span>{{ scope.row.name }}</span>
           </router-link>
         </template>
       </el-table-column>
       <el-table-column label="队长" :show-overflow-tooltip="true" align="center" v-if="columns[2].visible"
-                       prop="userName"/>
+                       prop="userName">
+        <template slot-scope="scope">
+          <router-link :to="{ name: 'TeamMembers', query: { teamId: scope.row.id } }" class="link-type">
+            <span>{{ scope.row.userName }}</span>
+          </router-link>
+        </template>
+      </el-table-column>
       <el-table-column label="描述" :show-overflow-tooltip="true" align="center" v-if="columns[3].visible"
                        prop="content"/>
       <el-table-column label="创建时间" align="center" v-if="columns[4].visible" prop="createTime" width="180">

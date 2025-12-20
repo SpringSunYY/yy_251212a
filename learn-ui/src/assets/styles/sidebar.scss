@@ -105,6 +105,19 @@
         background-color: $base-sub-menu-hover !important;
       }
     }
+
+    & .theme-blue .is-active > .el-submenu__title {
+      color: $base-menu-blue-color-active !important;
+    }
+
+    & .theme-blue .nest-menu .el-submenu>.el-submenu__title,
+    & .theme-blue .el-submenu .el-menu-item {
+      background-color: $base-sub-menu-blue-background !important;
+
+      &:hover {
+        background-color: $base-sub-menu-blue-hover !important;
+      }
+    }
   }
 
   .hideSidebar {

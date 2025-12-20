@@ -1,12 +1,12 @@
 <template>
-    <div :class="{'has-logo':showLogo}" :style="{ backgroundColor: settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground }">
+    <div :class="{'has-logo':showLogo}" :style="{ backgroundColor: getMenuBackground() }">
         <logo v-if="showLogo" :collapse="isCollapse" />
         <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">
             <el-menu
                 :default-active="activeMenu"
                 :collapse="isCollapse"
-                :background-color="settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground"
-                :text-color="settings.sideTheme === 'theme-dark' ? variables.menuColor : variables.menuLightColor"
+                :background-color="getMenuBackground()"
+                :text-color="getMenuTextColor()"
                 :unique-opened="true"
                 :active-text-color="settings.theme"
                 :collapse-transition="false"
@@ -51,6 +51,30 @@ export default {
         },
         isCollapse() {
             return !this.sidebar.opened;
+        }
+    },
+    methods: {
+        getMenuBackground() {
+            const theme = this.settings.sideTheme;
+            if (theme === 'theme-dark') {
+                return this.variables.menuBackground;
+            } else if (theme === 'theme-light') {
+                return this.variables.menuLightBackground;
+            } else if (theme === 'theme-blue') {
+                return this.variables.menuBlueBackground;
+            }
+            return this.variables.menuBackground;
+        },
+        getMenuTextColor() {
+            const theme = this.settings.sideTheme;
+            if (theme === 'theme-dark') {
+                return this.variables.menuColor;
+            } else if (theme === 'theme-light') {
+                return this.variables.menuLightColor;
+            } else if (theme === 'theme-blue') {
+                return this.variables.menuBlueColor;
+            }
+            return this.variables.menuColor;
         }
     }
 };

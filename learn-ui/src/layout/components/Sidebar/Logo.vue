@@ -1,13 +1,13 @@
 <template>
-  <div class="sidebar-logo-container" :class="{'collapse':collapse}" :style="{ backgroundColor: sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground }">
+  <div class="sidebar-logo-container" :class="{'collapse':collapse}" :style="{ backgroundColor: getMenuBackground() }">
     <transition name="sidebarLogoFade">
       <router-link v-if="collapse" key="collapse" class="sidebar-logo-link" to="/">
         <img v-if="logo" :src="logo" class="sidebar-logo" />
-        <h1 v-else class="sidebar-title" :style="{ color: sideTheme === 'theme-dark' ? variables.logoTitleColor : variables.logoLightTitleColor }">{{ title }} </h1>
+        <h1 v-else class="sidebar-title" :style="{ color: getLogoTitleColor() }">{{ title }} </h1>
       </router-link>
       <router-link v-else key="expand" class="sidebar-logo-link" to="/">
         <img v-if="logo" :src="logo" class="sidebar-logo" />
-        <h1 class="sidebar-title" :style="{ color: sideTheme === 'theme-dark' ? variables.logoTitleColor : variables.logoLightTitleColor }">{{ title }} </h1>
+        <h1 class="sidebar-title" :style="{ color: getLogoTitleColor() }">{{ title }} </h1>
       </router-link>
     </transition>
   </div>
@@ -37,6 +37,30 @@ export default {
     return {
       title: process.env.VUE_APP_TITLE,
       logo: logoImg
+    }
+  },
+  methods: {
+    getMenuBackground() {
+      const theme = this.sideTheme;
+      if (theme === 'theme-dark') {
+        return this.variables.menuBackground;
+      } else if (theme === 'theme-light') {
+        return this.variables.menuLightBackground;
+      } else if (theme === 'theme-blue') {
+        return this.variables.menuBlueBackground;
+      }
+      return this.variables.menuBackground;
+    },
+    getLogoTitleColor() {
+      const theme = this.sideTheme;
+      if (theme === 'theme-dark') {
+        return this.variables.logoTitleColor;
+      } else if (theme === 'theme-light') {
+        return this.variables.logoLightTitleColor;
+      } else if (theme === 'theme-blue') {
+        return this.variables.logoBlueTitleColor;
+      }
+      return this.variables.logoTitleColor;
     }
   }
 }

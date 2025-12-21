@@ -152,7 +152,7 @@
           <el-input v-model="form.name" placeholder="请输入名称"/>
         </el-form-item>
         <el-form-item label="内容">
-          <el-input type="areatext" v-model="form.content" :min-height="192"/>
+          <el-input type="textarea" v-model="form.content" :min-height="192"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
